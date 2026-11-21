@@ -1,0 +1,1392 @@
+{
+  "_meta": {
+    "title": "antipandemic single-environment deterministic canonical (STEP 5a)",
+    "generated": "2026-11-21",
+    "env_pins": "# Deterministic canonical environment (recorded 2026-11-21)\npython==3.10.12\nnumpy==2.2.6\npandas==2.3.3\nscipy==1.15.3\nscikit-learn==1.7.2\nxgboost==2.1.4\nmatplotlib==3.10.9\n",
+    "determinism": "n_jobs=1 (XGBoost, IsolationForest, RandomForest); OMP_NUM_THREADS=1 (HGB). core run reproduces last-session canonical exactly.",
+    "readmission": {
+      "feature_ICC": 0.37,
+      "label_ICC": -0.02,
+      "repeat_rows": 47021,
+      "repeat_prevalence": 0.1955
+    }
+  },
+  "core": {
+    "grouped_cv": {
+      "M-SS": {
+        "per_seed": [
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.935176302280569,
+            "brier": 0.10601123567910181,
+            "sensitivity": 0.8910675381263616,
+            "specificity": 0.8248927038626609,
+            "ppv": 0.5006119951040392,
+            "npv": 0.9746450304259635,
+            "tp": 409,
+            "fp": 408,
+            "tn": 1922,
+            "fn": 50
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.937787408716467,
+            "brier": 0.1032247235758498,
+            "sensitivity": 0.8888888888888888,
+            "specificity": 0.8347639484978541,
+            "ppv": 0.5145018915510718,
+            "npv": 0.9744488977955912,
+            "tp": 408,
+            "fp": 385,
+            "tn": 1945,
+            "fn": 51
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9351604065565187,
+            "brier": 0.1064041149846743,
+            "sensitivity": 0.8976034858387799,
+            "specificity": 0.8296137339055794,
+            "ppv": 0.5092707045735476,
+            "npv": 0.9762626262626263,
+            "tp": 412,
+            "fp": 397,
+            "tn": 1933,
+            "fn": 47
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9372684600783565,
+            "brier": 0.10428497964533952,
+            "sensitivity": 0.9041394335511983,
+            "specificity": 0.8330472103004292,
+            "ppv": 0.5161691542288557,
+            "npv": 0.9778337531486146,
+            "tp": 415,
+            "fp": 389,
+            "tn": 1941,
+            "fn": 44
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9379627292023152,
+            "brier": 0.10346873787068832,
+            "sensitivity": 0.9128540305010894,
+            "specificity": 0.8304721030042919,
+            "ppv": 0.5147420147420148,
+            "npv": 0.979746835443038,
+            "tp": 419,
+            "fp": 395,
+            "tn": 1935,
+            "fn": 40
+          }
+        ],
+        "mean_auc": 0.9366710613668452,
+        "sd_auc": 0.001395340917542969,
+        "mean_sensitivity": 0.8989106753812637,
+        "mean_specificity": 0.8305579399141629
+      },
+      "M-Year": {
+        "per_seed": [
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9640120807502782,
+            "brier": 0.07427808294480982,
+            "sensitivity": 0.9106753812636166,
+            "specificity": 0.8888412017167382,
+            "ppv": 0.6174298375184638,
+            "npv": 0.9805871212121212,
+            "tp": 418,
+            "fp": 259,
+            "tn": 2071,
+            "fn": 41
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.959186793458442,
+            "brier": 0.07599960580248502,
+            "sensitivity": 0.906318082788671,
+            "specificity": 0.8854077253218884,
+            "ppv": 0.6090775988286969,
+            "npv": 0.9795821462488129,
+            "tp": 416,
+            "fp": 267,
+            "tn": 2063,
+            "fn": 43
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9611784341776768,
+            "brier": 0.07658476013719787,
+            "sensitivity": 0.906318082788671,
+            "specificity": 0.8815450643776824,
+            "ppv": 0.6011560693641619,
+            "npv": 0.9794945159752027,
+            "tp": 416,
+            "fp": 276,
+            "tn": 2054,
+            "fn": 43
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9628993800667621,
+            "brier": 0.07408391373682092,
+            "sensitivity": 0.9128540305010894,
+            "specificity": 0.8871244635193133,
+            "ppv": 0.6143695014662757,
+            "npv": 0.981015662078785,
+            "tp": 419,
+            "fp": 263,
+            "tn": 2067,
+            "fn": 40
+          },
+          {
+            "n": 2789,
+            "positive_n": 459,
+            "auc": 0.9571909450475471,
+            "brier": 0.07896759223057696,
+            "sensitivity": 0.8997821350762527,
+            "specificity": 0.8802575107296138,
+            "ppv": 0.596820809248555,
+            "npv": 0.978063900810682,
+            "tp": 413,
+            "fp": 279,
+            "tn": 2051,
+            "fn": 46
+          }
+        ],
+        "mean_auc": 0.9608935267001414,
+        "sd_auc": 0.002759168743263704,
+        "mean_sensitivity": 0.9071895424836601,
+        "mean_specificity": 0.8846351931330473
+      }
+    },
+    "temporal_holdout": {
+      "M-SS": {
+        "train_records": 2697,
+        "test_records": 641,
+        "per_seed": [
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.6266242937853108,
+            "brier": 0.16675499776615293,
+            "sensitivity": 0.49166666666666664,
+            "specificity": 0.875,
+            "ppv": 0.5,
+            "npv": 0.8713080168776371,
+            "tp": 59,
+            "fp": 59,
+            "tn": 413,
+            "fn": 61
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.6321945621468927,
+            "brier": 0.16774485208709203,
+            "sensitivity": 0.49166666666666664,
+            "specificity": 0.8728813559322034,
+            "ppv": 0.4957983193277311,
+            "npv": 0.8710359408033826,
+            "tp": 59,
+            "fp": 60,
+            "tn": 412,
+            "fn": 61
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.6226694915254236,
+            "brier": 0.16823498266688952,
+            "sensitivity": 0.475,
+            "specificity": 0.875,
+            "ppv": 0.49137931034482757,
+            "npv": 0.8676470588235294,
+            "tp": 57,
+            "fp": 59,
+            "tn": 413,
+            "fn": 63
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.6266772598870056,
+            "brier": 0.16707584734097755,
+            "sensitivity": 0.475,
+            "specificity": 0.875,
+            "ppv": 0.49137931034482757,
+            "npv": 0.8676470588235294,
+            "tp": 57,
+            "fp": 59,
+            "tn": 413,
+            "fn": 63
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.6321504237288135,
+            "brier": 0.16985315160308218,
+            "sensitivity": 0.5083333333333333,
+            "specificity": 0.8580508474576272,
+            "ppv": 0.4765625,
+            "npv": 0.8728448275862069,
+            "tp": 61,
+            "fp": 67,
+            "tn": 405,
+            "fn": 59
+          }
+        ],
+        "mean_auc": 0.6280632062146893,
+        "sd_auc": 0.004088304147142067,
+        "mean_sensitivity": 0.4883333333333333,
+        "mean_specificity": 0.8711864406779661
+      },
+      "M-Year": {
+        "train_records": 2697,
+        "test_records": 641,
+        "per_seed": [
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.8172139830508475,
+            "brier": 0.1643230209053658,
+            "sensitivity": 0.6333333333333333,
+            "specificity": 0.7944915254237288,
+            "ppv": 0.4393063583815029,
+            "npv": 0.8949880668257757,
+            "tp": 76,
+            "fp": 97,
+            "tn": 375,
+            "fn": 44
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.7968749999999999,
+            "brier": 0.18209202627870374,
+            "sensitivity": 0.5,
+            "specificity": 0.8008474576271186,
+            "ppv": 0.38961038961038963,
+            "npv": 0.863013698630137,
+            "tp": 60,
+            "fp": 94,
+            "tn": 378,
+            "fn": 60
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.803469279661017,
+            "brier": 0.17842560544870936,
+            "sensitivity": 0.5166666666666667,
+            "specificity": 0.7838983050847458,
+            "ppv": 0.3780487804878049,
+            "npv": 0.8644859813084113,
+            "tp": 62,
+            "fp": 102,
+            "tn": 370,
+            "fn": 58
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.7917284604519773,
+            "brier": 0.17969868923561674,
+            "sensitivity": 0.45,
+            "specificity": 0.8029661016949152,
+            "ppv": 0.3673469387755102,
+            "npv": 0.851685393258427,
+            "tp": 54,
+            "fp": 93,
+            "tn": 379,
+            "fn": 66
+          },
+          {
+            "n": 592,
+            "positive_n": 120,
+            "auc": 0.8070268361581922,
+            "brier": 0.17142331758824947,
+            "sensitivity": 0.625,
+            "specificity": 0.7838983050847458,
+            "ppv": 0.423728813559322,
+            "npv": 0.891566265060241,
+            "tp": 75,
+            "fp": 102,
+            "tn": 370,
+            "fn": 45
+          }
+        ],
+        "mean_auc": 0.8032627118644069,
+        "sd_auc": 0.009781245935195162,
+        "mean_sensitivity": 0.545,
+        "mean_specificity": 0.7932203389830508
+      }
+    },
+    "strict_lopo": {
+      "M-SS": {
+        "Ebola virus": {
+          "n_records": 436,
+          "n_reports": 308,
+          "detection_mean": 0.39675324675324675,
+          "detection_sd": 0.008404012406197925
+        },
+        "Marburg fever": {
+          "n_records": 54,
+          "n_reports": 52,
+          "detection_mean": 0.7692307692307694,
+          "detection_sd": 0.04510015153676375
+        },
+        "Lassa fever": {
+          "n_records": 39,
+          "n_reports": 37,
+          "detection_mean": 0.38918918918918927,
+          "detection_sd": 0.014803312365004491
+        },
+        "Plague": {
+          "n_records": 37,
+          "n_reports": 36,
+          "detection_mean": 0.7166666666666667,
+          "detection_sd": 0.036217791140014735
+        },
+        "Anthrax": {
+          "n_records": 18,
+          "n_reports": 18,
+          "detection_mean": 0.3111111111111111,
+          "detection_sd": 0.08425417160057277
+        },
+        "Tularemia": {
+          "n_records": 5,
+          "n_reports": 5,
+          "detection_mean": 0.4,
+          "detection_sd": 0.19999999999999998
+        },
+        "macro_mean": 0.4971584971584972
+      },
+      "M-Year": {
+        "Ebola virus": {
+          "n_records": 436,
+          "n_reports": 308,
+          "detection_mean": 0.3194805194805195,
+          "detection_sd": 0.021240814589345618
+        },
+        "Marburg fever": {
+          "n_records": 54,
+          "n_reports": 52,
+          "detection_mean": 0.55,
+          "detection_sd": 0.11344524002886636
+        },
+        "Lassa fever": {
+          "n_records": 39,
+          "n_reports": 37,
+          "detection_mean": 0.41621621621621624,
+          "detection_sd": 0.024173707864862594
+        },
+        "Plague": {
+          "n_records": 37,
+          "n_reports": 36,
+          "detection_mean": 0.6055555555555555,
+          "detection_sd": 0.06334307917217431
+        },
+        "Anthrax": {
+          "n_records": 18,
+          "n_reports": 18,
+          "detection_mean": 0.8444444444444444,
+          "detection_sd": 0.024845199749997625
+        },
+        "Tularemia": {
+          "n_records": 5,
+          "n_reports": 5,
+          "detection_mean": 0.52,
+          "detection_sd": 0.17888543819998315
+        },
+        "macro_mean": 0.5426161226161227
+      }
+    },
+    "external_validation": {
+      "models": {
+        "M-SS": {
+          "n": 298,
+          "positive_n": 73,
+          "auc": 0.7792085235920853,
+          "brier": 0.21533016781097483,
+          "sensitivity": 0.7534246575342466,
+          "specificity": 0.6266666666666667,
+          "ppv": 0.39568345323741005,
+          "npv": 0.8867924528301887,
+          "tp": 55,
+          "fp": 84,
+          "tn": 141,
+          "fn": 18
+        },
+        "M-Year": {
+          "n": 298,
+          "positive_n": 73,
+          "auc": 0.8037442922374429,
+          "brier": 0.2144544588250246,
+          "sensitivity": 0.7945205479452054,
+          "specificity": 0.6355555555555555,
+          "ppv": 0.4142857142857143,
+          "npv": 0.9050632911392406,
+          "tp": 58,
+          "fp": 82,
+          "tn": 143,
+          "fn": 15
+        }
+      },
+      "mcnemar_all_reports": {
+        "a_only_correct": 20,
+        "b_only_correct": 25,
+        "p_exact": 0.5514843298025198
+      },
+      "mcnemar_positive_reports": {
+        "a_only_correct": 4,
+        "b_only_correct": 7,
+        "p_exact": 0.548828125
+      }
+    },
+    "cascade": {
+      "S0": {
+        "sensitivity": 0.7534246575342466,
+        "specificity": 0.6266666666666667,
+        "ppv": 0.39568345323741005,
+        "tp": 55,
+        "fp": 84,
+        "tn": 141,
+        "fn": 18
+      },
+      "S1": {
+        "sensitivity": 0.9452054794520548,
+        "specificity": 0.5777777777777777,
+        "ppv": 0.42073170731707316,
+        "tp": 69,
+        "fp": 95,
+        "tn": 130,
+        "fn": 4
+      },
+      "S2": {
+        "sensitivity": 0.9452054794520548,
+        "specificity": 0.5777777777777777,
+        "ppv": 0.42073170731707316,
+        "tp": 69,
+        "fp": 95,
+        "tn": 130,
+        "fn": 4
+      }
+    },
+    "data_audit": {
+      "training": {
+        "records": 3338,
+        "unique_donids": 2789,
+        "duplicate_donid_rows": 777,
+        "exact_duplicate_rows": 0,
+        "catA_records": 593,
+        "catA_reports": 459,
+        "cases_missing_n": 1788,
+        "cases_missing_pct": 0.5356500898741762,
+        "date_min": "1996-01-22",
+        "date_max": "2019-12-26",
+        "disease_counts": {
+          "Influenza A": 820,
+          "Ebola virus": 436,
+          "MERS-CoV": 343,
+          "Cholera": 338,
+          "Meningococcal disease": 191,
+          "Yellow fever": 166,
+          "Polio": 140,
+          "SARS-CoV": 130,
+          "Syndromic: neurological": 85,
+          "Dengue fever": 70,
+          "Zika virus disease": 55,
+          "Marburg fever": 54,
+          "Measles": 49,
+          "Rift Valley fever": 45,
+          "Lassa fever": 39,
+          "Plague": 37,
+          "West Nile virus": 25,
+          "Chikungunya": 25,
+          "Anthrax": 18,
+          "Malaria": 15,
+          "E. coli": 15,
+          "Crimean-Congo haemorrhagic fever": 14,
+          "Syndromic: haemorrhagic": 14,
+          "Leptospirosis": 14,
+          "Hepatitis E": 13,
+          "Hantavirus": 11,
+          "Legionellosis": 11,
+          "Hemolytic uremic syndrome": 11,
+          "Typhoid": 10,
+          "Monkeypox": 10,
+          "Nipah virus": 9,
+          "Enterovirus": 9,
+          "Unspecified": 8,
+          "Dysentery": 7,
+          "Guillain-Barre syndrome": 7,
+          "Syndromic: cardiovascular": 6,
+          "Syndromic: diarrhoeal": 6,
+          "Transmissible spongiform encephalopathy": 5,
+          "Listeriosis": 5,
+          "Diptheria": 5,
+          "Tularemia": 5,
+          "Syndromic: respiratory": 4,
+          "Hand, foot, and mouth disease": 4,
+          "Toxicity: miscellaneous": 4,
+          "Leishmaniasis": 4,
+          "Toxicity: lead poisoning": 3,
+          "Botulism": 3,
+          "Tick-borne relapsing fever": 3,
+          "Japanese encephalitis": 3,
+          "Hepatitis A": 3,
+          "Salmonella enterica": 3,
+          "Lujo mammarenavirus": 2,
+          "Syndromic: gastrointestinal": 2,
+          "Staphylococcus": 2,
+          "Rabies": 2,
+          "Pseudomonas aeruginosa": 2,
+          "Pertussis": 2,
+          "St. Louis encephalitis": 2,
+          "Venezuelan equine encephalitis": 1,
+          "O'nyong-nyong fever": 1,
+          "Typhus": 1,
+          "Buffalopox": 1,
+          "Smallpox": 1,
+          "Coccidioidomycosis": 1,
+          "Streptococcus suis": 1,
+          "Human coronavirus OC43": 1,
+          "Toxicity: bromide poisoning": 1,
+          "Tuberculosis": 1,
+          "Oropouche fever": 1,
+          "Elizabethkingia anophelis": 1,
+          "Gonorrhea": 1,
+          "Human immunodeficiency virus": 1
+        }
+      },
+      "external": {
+        "records": 301,
+        "unique_donids": 298,
+        "duplicate_donid_rows": 6,
+        "exact_duplicate_rows": 0,
+        "catA_records": 74,
+        "catA_reports": 73,
+        "cases_missing_n": 172,
+        "cases_missing_pct": 0.5714285714285714,
+        "date_min": "2020-01-02",
+        "date_max": "2024-12-27",
+        "disease_counts": {
+          "Ebola virus": 45,
+          "Influenza A": 25,
+          "Yellow fever": 18,
+          "Marburg fever": 18,
+          "Monkeypox": 18,
+          "Dengue fever": 17,
+          "Cholera": 17,
+          "Polio": 16,
+          "MERS-CoV": 14,
+          "Measles": 13,
+          "Influenza A H5": 9,
+          "COVID-19": 9,
+          "Lassa fever": 6,
+          "Oropouche virus disease": 4,
+          "Nipah virus": 4,
+          "Middle East Respiratory Syndrome Coronavirus": 4,
+          "Middle East respiratory syndrome coronavirus": 4,
+          "Influenza A H3": 3,
+          "Diphtheria": 3,
+          "Meningitis": 3,
+          "Rift Valley fever": 3,
+          "Botulism": 2,
+          "Severe acute hepatitis of unknown aetiology in children": 2,
+          "Malaria": 2,
+          "Legionellosis": 2,
+          "Hepatitis E": 2,
+          "Acute hepatitis E": 2,
+          "Plague": 2,
+          "Influenza A H9": 2,
+          "Multi-Country": 1,
+          "Acute hepatitis of unknown aetiology": 1,
+          "Extensively drug-resistant Shigella sonnei infections": 1,
+          "Hepatitis E Virus": 1,
+          "Zika virus disease": 1,
+          "Mayaro virus disease": 1,
+          "Dracunculiasis (Guinea worm disease)": 1,
+          "Chikungunya": 1,
+          "Pneumonia of unknown cause": 1,
+          "Leptospirosis": 1,
+          "Acute hepatitis of unknown aetiology in children": 1,
+          "Crimean-Congo haemorrhagic fever": 1,
+          "Japanese Encephalitis": 1,
+          "Increased incidence of scarlet fever and invasive Group A Streptococcus infection": 1,
+          "Pneumococcal meningitis": 1,
+          "Multi-country outbreak of Salmonella Typhimurium linked to chocolate products": 1,
+          "Myocarditis (acute infective)": 1,
+          "Enterovirus Infection": 1,
+          "Enterovirus-Echovirus 11 Infection": 1,
+          "Outbreak of suspected fungal meningitis associated with surgical procedures performed under spinal anaesthesia": 1,
+          "Upsurge of respiratory illnesses among children": 1,
+          "Anthrax": 1,
+          "Western equine encephalitis": 1,
+          "Guillain-Barré Syndrome": 1,
+          "Western Equine Encephalitis": 1,
+          "Psittacosis": 1,
+          "Rabies": 1,
+          "Antimicrobial Resistance, Hypervirulent Klebsiella pneumoniae": 1,
+          "Acute encephalitis syndrome due to Chandipura virus": 1,
+          "West Nile virus": 1,
+          "Undiagnosed disease": 1,
+          "Acute respiratory infections complicated by malaria (previously undiagnosed disease)": 1
+        }
+      }
+    }
+  },
+  "additional": {
+    "calibration": {
+      "M-SS": {
+        "n": 298,
+        "positive_n": 73,
+        "auc": 0.7792085235920853,
+        "brier": 0.21533016743824704,
+        "sensitivity": 0.7534246575342466,
+        "specificity": 0.6266666666666667,
+        "ppv": 0.39568345323741005,
+        "tp": 55,
+        "fp": 84,
+        "tn": 141,
+        "fn": 18,
+        "calibration_intercept": -1.2568438324542637,
+        "calibration_slope": 0.7619525548912705,
+        "observed_over_expected": 0.5241016769893054,
+        "observed_prevalence": 0.24496644295302014,
+        "mean_predicted_risk": 0.4674025169318793
+      },
+      "M-Year": {
+        "n": 298,
+        "positive_n": 73,
+        "auc": 0.8037442922374429,
+        "brier": 0.21445445950923864,
+        "sensitivity": 0.7945205479452054,
+        "specificity": 0.6355555555555555,
+        "ppv": 0.4142857142857143,
+        "tp": 58,
+        "fp": 82,
+        "tn": 143,
+        "fn": 15,
+        "calibration_intercept": -1.309233922593468,
+        "calibration_slope": 0.7306155801665977,
+        "observed_over_expected": 0.5343289634795222,
+        "observed_prevalence": 0.24496644295302014,
+        "mean_predicted_risk": 0.4584562314530201
+      }
+    },
+    "net_benefit_MSS": {
+      "0.05": 0.19869304132815258,
+      "0.1": 0.16070096942580164,
+      "0.15": 0.1308724832214765,
+      "0.2": 0.09479865771812082,
+      "0.25": 0.04809843400447425,
+      "0.3": 0.009108341323106423,
+      "0.35": -0.02426432627774916,
+      "0.4": -0.03691275167785238,
+      "0.45": -0.055826723611958506,
+      "0.5": -0.09731543624161071,
+      "0.55": -0.11894108873974651,
+      "0.6": -0.156040268456376
+    },
+    "missingness": {
+      "Zero imputation": {
+        "n": 298,
+        "positive_n": 73,
+        "auc": 0.7792085235920853,
+        "brier": 0.21533016775821534,
+        "sensitivity": 0.7534246575342466,
+        "specificity": 0.6266666666666667,
+        "ppv": 0.39568345323741005,
+        "tp": 55,
+        "fp": 84,
+        "tn": 141,
+        "fn": 18
+      },
+      "Zero + missing indicator": {
+        "n": 298,
+        "positive_n": 73,
+        "auc": 0.794185692541857,
+        "brier": 0.21041212728852055,
+        "sensitivity": 0.7671232876712328,
+        "specificity": 0.6222222222222222,
+        "ppv": 0.3971631205673759,
+        "tp": 56,
+        "fp": 85,
+        "tn": 140,
+        "fn": 17
+      },
+      "Median + missing indicator": {
+        "n": 298,
+        "positive_n": 73,
+        "auc": 0.7392694063926941,
+        "brier": 0.22369235915688954,
+        "sensitivity": 0.7671232876712328,
+        "specificity": 0.5555555555555556,
+        "ppv": 0.358974358974359,
+        "tp": 56,
+        "fp": 100,
+        "tn": 125,
+        "fn": 17
+      }
+    },
+    "temporal_block": {
+      "1996-2004": {
+        "M-SS": {
+          "auc_mean": 0.8039722307221542,
+          "auc_sd": 0.004295457832151093
+        },
+        "M-Year": {
+          "auc_mean": 0.8486478733170136,
+          "auc_sd": 0.0009392849727400415
+        }
+      },
+      "2005-2009": {
+        "M-SS": {
+          "auc_mean": 0.9413750425446331,
+          "auc_sd": 0.002654773390614941
+        },
+        "M-Year": {
+          "auc_mean": 0.944620811287478,
+          "auc_sd": 0.004980900270711295
+        }
+      },
+      "2010-2014": {
+        "M-SS": {
+          "auc_mean": 0.4900632911392405,
+          "auc_sd": 0.006090567135531564
+        },
+        "M-Year": {
+          "auc_mean": 0.5000445382090952,
+          "auc_sd": 0.016010979922854218
+        }
+      },
+      "2015-2019": {
+        "M-SS": {
+          "auc_mean": 0.6280632062146893,
+          "auc_sd": 0.004088304147142067
+        },
+        "M-Year": {
+          "auc_mean": 0.8032627118644069,
+          "auc_sd": 0.009781245935195162
+        }
+      }
+    }
+  },
+  "cluster_bootstrap": {
+    "n_clusters": 137,
+    "n_bootstrap": 1000,
+    "M-SS": {
+      "auc": {
+        "median": 0.7794343438459408,
+        "ci95": [
+          0.7061351626016259,
+          0.8636460457469846
+        ]
+      },
+      "sensitivity": {
+        "median": 0.7555555555555555,
+        "ci95": [
+          0.6603572862304296,
+          0.9166666666666666
+        ]
+      },
+      "specificity": {
+        "median": 0.6280096618357488,
+        "ci95": [
+          0.5358501072430292,
+          0.7037292213473316
+        ]
+      },
+      "ppv": {
+        "median": 0.3836666666666667,
+        "ci95": [
+          0.19415909802693393,
+          0.5748572802581365
+        ]
+      }
+    },
+    "M-Year": {
+      "auc": {
+        "median": 0.8036211781468245,
+        "ci95": [
+          0.705773630257493,
+          0.8631565463785298
+        ]
+      },
+      "sensitivity": {
+        "median": 0.7967425847457628,
+        "ci95": [
+          0.6315302144249513,
+          0.900174418604651
+        ]
+      },
+      "specificity": {
+        "median": 0.6367434153148439,
+        "ci95": [
+          0.5549492416980065,
+          0.711447414092329
+        ]
+      },
+      "ppv": {
+        "median": 0.3993464052287582,
+        "ci95": [
+          0.18017567567567566,
+          0.6073306459383934
+        ]
+      }
+    },
+    "difference": {
+      "auc": {
+        "median": -0.024376252734866044,
+        "ci95": [
+          -0.07788221556337402,
+          0.0672316586921851
+        ]
+      },
+      "sensitivity": {
+        "median": -0.03658536585365857,
+        "ci95": [
+          -0.1296497584541063,
+          0.14015853658536562
+        ]
+      },
+      "specificity": {
+        "median": -0.009049773755656076,
+        "ci95": [
+          -0.07113745704467354,
+          0.05085534095388262
+        ]
+      },
+      "ppv": {
+        "median": -0.015927033696318482,
+        "ci95": [
+          -0.06658804394659759,
+          0.04027708034816831
+        ]
+      }
+    }
+  },
+  "escalation": {
+    "n_reports": 2755,
+    "positive_report_prevalence": 0.85989110707804,
+    "naive_row_cv": {
+      "mean_auc": 0.8319127709359293,
+      "sd_auc": 0.004495129251918114
+    },
+    "grouped_cv": {
+      "per_seed": [
+        {
+          "n": 2755,
+          "positive_n": 2369,
+          "auc": 0.8093558419743798,
+          "brier": 0.16019792101669572,
+          "sensitivity": 0.7517940059096665,
+          "specificity": 0.7150259067357513,
+          "ppv": 0.9418297197250132,
+          "npv": 0.3194444444444444,
+          "tp": 1781,
+          "fp": 110,
+          "tn": 276,
+          "fn": 588
+        },
+        {
+          "n": 2755,
+          "positive_n": 2369,
+          "auc": 0.8085865136248216,
+          "brier": 0.15978021949718732,
+          "sensitivity": 0.756437315322921,
+          "specificity": 0.6968911917098446,
+          "ppv": 0.9387113672079623,
+          "npv": 0.31796690307328607,
+          "tp": 1792,
+          "fp": 117,
+          "tn": 269,
+          "fn": 577
+        },
+        {
+          "n": 2755,
+          "positive_n": 2369,
+          "auc": 0.8046567603566797,
+          "brier": 0.16084901290352935,
+          "sensitivity": 0.7555930772477839,
+          "specificity": 0.6968911917098446,
+          "ppv": 0.9386470896696382,
+          "npv": 0.31721698113207547,
+          "tp": 1790,
+          "fp": 117,
+          "tn": 269,
+          "fn": 579
+        },
+        {
+          "n": 2755,
+          "positive_n": 2369,
+          "auc": 0.8020064870728779,
+          "brier": 0.16159161662907112,
+          "sensitivity": 0.7530603630223723,
+          "specificity": 0.6994818652849741,
+          "ppv": 0.9389473684210526,
+          "npv": 0.3157894736842105,
+          "tp": 1784,
+          "fp": 116,
+          "tn": 270,
+          "fn": 585
+        },
+        {
+          "n": 2755,
+          "positive_n": 2369,
+          "auc": 0.8156471653503699,
+          "brier": 0.15843159531674553,
+          "sensitivity": 0.7547488391726467,
+          "specificity": 0.6994818652849741,
+          "ppv": 0.9390756302521008,
+          "npv": 0.3172737955346651,
+          "tp": 1788,
+          "fp": 116,
+          "tn": 270,
+          "fn": 581
+        }
+      ],
+      "mean_auc": 0.8080505536758258,
+      "sd_auc": 0.005190089443762978,
+      "mean_sensitivity": 0.7543267201350781,
+      "mean_specificity": 0.7015544041450777
+    },
+    "temporal_holdout": {
+      "train_records": 2697,
+      "test_records": 602,
+      "per_seed": [
+        {
+          "n": 558,
+          "positive_n": 467,
+          "auc": 0.7503706143963103,
+          "brier": 0.21090214285274447,
+          "sensitivity": 0.6573875802997858,
+          "specificity": 0.7252747252747253,
+          "ppv": 0.9246987951807228,
+          "npv": 0.2920353982300885,
+          "tp": 307,
+          "fp": 25,
+          "tn": 66,
+          "fn": 160
+        },
+        {
+          "n": 558,
+          "positive_n": 467,
+          "auc": 0.7332517589476905,
+          "brier": 0.21395579174947166,
+          "sensitivity": 0.6552462526766595,
+          "specificity": 0.7032967032967034,
+          "ppv": 0.918918918918919,
+          "npv": 0.28444444444444444,
+          "tp": 306,
+          "fp": 27,
+          "tn": 64,
+          "fn": 161
+        },
+        {
+          "n": 558,
+          "positive_n": 467,
+          "auc": 0.749252888439184,
+          "brier": 0.21212332450341453,
+          "sensitivity": 0.6659528907922913,
+          "specificity": 0.6703296703296703,
+          "ppv": 0.9120234604105572,
+          "npv": 0.28110599078341014,
+          "tp": 311,
+          "fp": 30,
+          "tn": 61,
+          "fn": 156
+        },
+        {
+          "n": 558,
+          "positive_n": 467,
+          "auc": 0.7444290185189542,
+          "brier": 0.2070277794950581,
+          "sensitivity": 0.6680942184154176,
+          "specificity": 0.6813186813186813,
+          "ppv": 0.9149560117302052,
+          "npv": 0.2857142857142857,
+          "tp": 312,
+          "fp": 29,
+          "tn": 62,
+          "fn": 155
+        },
+        {
+          "n": 558,
+          "positive_n": 467,
+          "auc": 0.7281102195449091,
+          "brier": 0.21647872354007888,
+          "sensitivity": 0.6445396145610278,
+          "specificity": 0.6923076923076923,
+          "ppv": 0.9148936170212766,
+          "npv": 0.27510917030567683,
+          "tp": 301,
+          "fp": 28,
+          "tn": 63,
+          "fn": 166
+        }
+      ],
+      "mean_auc": 0.7410828999694095,
+      "sd_auc": 0.009922500533103834,
+      "mean_sensitivity": 0.6582441113490364,
+      "mean_specificity": 0.6945054945054945
+    },
+    "optimism_gap_grouped_vs_temporal_pp": 6.7,
+    "leakage_gap_naive_vs_grouped_pp": 2.4
+  },
+  "readmission": {
+    "full": {
+      "naive": 0.674,
+      "grouped": 0.6733
+    },
+    "repeat": {
+      "naive": 0.6199,
+      "grouped": 0.6193
+    }
+  },
+  "simulation": {
+    "slice": {
+      "design": "synthetic clustered longitudinal data; RandomForest(80); report-level aggregation; 4 seeds",
+      "sliceA_leakage_vs_ICC": {
+        "0.0": {
+          "naive": 0.8601746620344761,
+          "grouped": 0.8517176909821806,
+          "temporal": 0.8760824518833672,
+          "leakage_gap_pp": 0.8
+        },
+        "0.75": {
+          "naive": 0.8730615462273172,
+          "grouped": 0.8321938079048106,
+          "temporal": 0.8462186166501302,
+          "leakage_gap_pp": 4.1
+        },
+        "1.5": {
+          "naive": 0.8863387306143272,
+          "grouped": 0.8263745736384065,
+          "temporal": 0.8268723250661792,
+          "leakage_gap_pp": 6.0
+        },
+        "2.5": {
+          "naive": 0.8951935667883322,
+          "grouped": 0.8195455170614309,
+          "temporal": 0.8302300220053163,
+          "leakage_gap_pp": 7.6
+        },
+        "4.0": {
+          "naive": 0.9034112080649946,
+          "grouped": 0.814582979677243,
+          "temporal": 0.8216154254728952,
+          "leakage_gap_pp": 8.9
+        }
+      },
+      "sliceB_optimism_vs_drift": {
+        "0.0": {
+          "naive": 0.8863387306143272,
+          "grouped": 0.8263745736384065,
+          "temporal": 0.8268723250661792,
+          "optimism_gap_pp": -0.0
+        },
+        "0.75": {
+          "naive": 0.8820554374924058,
+          "grouped": 0.8054966660152918,
+          "temporal": 0.7844170624781239,
+          "optimism_gap_pp": 2.1
+        },
+        "1.5": {
+          "naive": 0.8537032754476237,
+          "grouped": 0.7588352625376481,
+          "temporal": 0.6910130427007443,
+          "optimism_gap_pp": 6.8
+        },
+        "2.5": {
+          "naive": 0.8129571453626927,
+          "grouped": 0.6946792356426531,
+          "temporal": 0.5607202099391626,
+          "optimism_gap_pp": 13.4
+        },
+        "4.0": {
+          "naive": 0.7626730555643779,
+          "grouped": 0.5945139139238048,
+          "temporal": 0.4049053135703036,
+          "optimism_gap_pp": 19.0
+        }
+      }
+    },
+    "grid": {
+      "icc_mapping_sigma_a_to_ICC": {
+        "0.0": 0.012,
+        "0.75": 0.558,
+        "1.5": 0.688,
+        "2.5": 0.756,
+        "4.0": 0.813
+      },
+      "leakage_gap_pp_rows=ICC_cols=drift": [
+        [
+          1.1,
+          3.8,
+          2.8,
+          3.7,
+          7.0
+        ],
+        [
+          4.4,
+          6.8,
+          6.3,
+          7.9,
+          14.0
+        ],
+        [
+          6.0,
+          8.0,
+          9.4,
+          11.3,
+          17.3
+        ],
+        [
+          7.6,
+          9.3,
+          10.9,
+          13.5,
+          19.0
+        ],
+        [
+          9.0,
+          10.6,
+          12.3,
+          15.8,
+          20.8
+        ]
+      ],
+      "optimism_gap_pp_rows=ICC_cols=drift": [
+        [
+          -1.5,
+          1.2,
+          8.2,
+          12.6,
+          19.2
+        ],
+        [
+          -2.4,
+          1.5,
+          8.1,
+          14.2,
+          15.1
+        ],
+        [
+          -0.9,
+          1.4,
+          6.8,
+          13.6,
+          17.5
+        ],
+        [
+          -2.4,
+          1.3,
+          4.6,
+          14.3,
+          17.9
+        ],
+        [
+          -1.9,
+          1.3,
+          6.2,
+          13.0,
+          15.9
+        ]
+      ],
+      "axes": {
+        "rows_sigma_a": [
+          0.0,
+          0.75,
+          1.5,
+          2.5,
+          4.0
+        ],
+        "rows_ICC": [
+          0.012,
+          0.558,
+          0.688,
+          0.756,
+          0.813
+        ],
+        "cols_drift": [
+          0.0,
+          0.75,
+          1.5,
+          2.5,
+          4.0
+        ]
+      }
+    },
+    "conc": {
+      "simulation": [
+        {
+          "rho_y": 0.0,
+          "naive": 0.4776,
+          "grouped": 0.4764,
+          "outcome_icc": 0.009,
+          "gap_pp": 0.12
+        },
+        {
+          "rho_y": 0.25,
+          "naive": 0.5436,
+          "grouped": 0.5117,
+          "outcome_icc": 0.062,
+          "gap_pp": 3.19
+        },
+        {
+          "rho_y": 0.5,
+          "naive": 0.6443,
+          "grouped": 0.6063,
+          "outcome_icc": 0.245,
+          "gap_pp": 3.8
+        },
+        {
+          "rho_y": 0.75,
+          "naive": 0.7381,
+          "grouped": 0.7002,
+          "outcome_icc": 0.546,
+          "gap_pp": 3.8
+        },
+        {
+          "rho_y": 1.0,
+          "naive": 0.8784,
+          "grouped": 0.8061,
+          "outcome_icc": 1.0,
+          "gap_pp": 7.23
+        }
+      ],
+      "ehr_full": {
+        "outcome_icc": 0.0,
+        "gap_pp": 0.12
+      },
+      "ehr_repeat": {
+        "outcome_icc": 0.0,
+        "gap_pp": 0.21
+      }
+    },
+    "robust_S11": {
+      "logit_A_0": {
+        "model": "logit",
+        "slice": "A",
+        "sigma_a": 0.0,
+        "delta": 0.0,
+        "naive": 0.8683,
+        "grouped": 0.8698,
+        "temporal": 0.8871
+      },
+      "logit_A_1": {
+        "model": "logit",
+        "slice": "A",
+        "sigma_a": 1.5,
+        "delta": 0.0,
+        "naive": 0.8698,
+        "grouped": 0.8714,
+        "temporal": 0.8864
+      },
+      "logit_A_2": {
+        "model": "logit",
+        "slice": "A",
+        "sigma_a": 4.0,
+        "delta": 0.0,
+        "naive": 0.8721,
+        "grouped": 0.8728,
+        "temporal": 0.889
+      },
+      "logit_B_0": {
+        "model": "logit",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 0.0,
+        "naive": 0.8698,
+        "grouped": 0.8714,
+        "temporal": 0.8864
+      },
+      "logit_B_1": {
+        "model": "logit",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 1.5,
+        "naive": 0.819,
+        "grouped": 0.8106,
+        "temporal": 0.7217
+      },
+      "logit_B_2": {
+        "model": "logit",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 4.0,
+        "naive": 0.6677,
+        "grouped": 0.6327,
+        "temporal": 0.4352
+      },
+      "gbm_A_0": {
+        "model": "gbm",
+        "slice": "A",
+        "sigma_a": 0.0,
+        "delta": 0.0,
+        "naive": 0.8625,
+        "grouped": 0.8554,
+        "temporal": 0.8672
+      },
+      "gbm_A_1": {
+        "model": "gbm",
+        "slice": "A",
+        "sigma_a": 1.5,
+        "delta": 0.0,
+        "naive": 0.8785,
+        "grouped": 0.84,
+        "temporal": 0.8576
+      },
+      "gbm_A_2": {
+        "model": "gbm",
+        "slice": "A",
+        "sigma_a": 4.0,
+        "delta": 0.0,
+        "naive": 0.8859,
+        "grouped": 0.8428,
+        "temporal": 0.8476
+      },
+      "gbm_B_0": {
+        "model": "gbm",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 0.0,
+        "naive": 0.8785,
+        "grouped": 0.84,
+        "temporal": 0.8576
+      },
+      "gbm_B_1": {
+        "model": "gbm",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 1.5,
+        "naive": 0.8416,
+        "grouped": 0.7805,
+        "temporal": 0.7151
+      },
+      "gbm_B_2": {
+        "model": "gbm",
+        "slice": "B",
+        "sigma_a": 1.5,
+        "delta": 4.0,
+        "naive": 0.7338,
+        "grouped": 0.5985,
+        "temporal": 0.3974
+      }
+    },
+    "determinism_check": "RF n_jobs=1 reproduced cache cell A_1.5 exactly (naive0.886/grp0.826/tmp0.827) across 2 runs"
+  }
+}

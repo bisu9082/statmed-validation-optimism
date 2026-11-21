@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}\onehalfspacing
+\usepackage{hyperref}\usepackage{parskip}
+\pagestyle{empty}
+\begin{document}
+
+\noindent The Editor-in-Chief\\
+\textit{IEEE Journal of Biomedical and Health Informatics}\\
+IEEE Engineering in Medicine and Biology Society
+
+\medskip
+\noindent 21 November 2026
+
+\bigskip
+\noindent Dear Editor,
+
+\medskip
+We are pleased to submit our manuscript, \textbf{``Predicting Validation Optimism Before Training: A Leakage-Aware Diagnostic for Clustered Longitudinal Health Data,''} for consideration as a Regular Paper in the \textit{IEEE Journal of Biomedical and Health Informatics}.
+
+\medskip
+\noindent\textbf{Fit with the journal's scope.}
+The paper is an informatics-methods contribution: a pre-training diagnostic and an openly released software tool that let a model builder anticipate, before any model is trained, when and by how much conventional validation will be optimistic on clustered, longitudinally reported health data. It speaks directly to several areas the journal covers, including Data Science (data provenance and missing data), Public Health Informatics (event-based biosurveillance), Artificial Intelligence and the Ethics of AI (hidden validation bias and unintended harms), and the journal's stated emphasis on reproducible science and strong engineering: every reported value was regenerated in a single version-pinned software environment and is bitwise reproducible.
+
+\medskip
+\noindent\textbf{What the paper contributes.}
+Random cross-validation is known to be optimistic under dependence, and grouped or subject-wise validation is widely recommended; what has been missing is a quantitative, pre-modelling account of \emph{when} and \emph{how much} this matters. We give a first-order decomposition showing that row-level leakage is governed by the product of within-cluster feature correlation and within-cluster \emph{outcome} concordance (feature ICC and label ICC), while internal-to-temporal optimism is governed by drift in the prediction mechanism. These measurable quantities indicate, before fitting, which validation design is likely to mislead, and we release a diagnostic that estimates them from any candidate dataset. We test the decomposition in controlled simulations (a full factorial and a model-family robustness check) and apply the audit end-to-end to two structurally different datasets: a 24-year WHO Disease Outbreak News archive, where grouped internal AUC of 0.937 and 0.961 fell to 0.628 and 0.803 at temporal holdout and the later-period difference between two otherwise-identical specifications was not significant (cluster-bootstrap AUC difference $-0.024$, 95\% interval $-0.078$ to 0.067; McNemar $p=0.549$); and 101{,}766 hospital encounters (30-day readmission), where patient grouping barely changed discrimination (0.674 versus 0.673) precisely because the outcome was not concordant within patients, exactly as the decomposition predicts.
+
+\medskip
+\noindent\textbf{Honest reporting.}
+We report both the optimistic and the leakage-aware estimate throughout. The later-period analysis is a negative result for model selection, and we present it as such: the diagnostic's value is that it anticipates this null before training, not that it declares a winner.
+
+\medskip
+\noindent\textbf{Reproducibility.}
+All data and code, including the simulation, the hospital-readmission analysis, the released diagnostic, and the exact version-pinned environment used to regenerate every value, are openly available at \url{https://github.com/bisu9082/statmed-validation-optimism}.
+
+\medskip
+\noindent\textbf{Declarations.}
+This manuscript is original, is not under consideration elsewhere, and all authors approved the submission. It uses public, aggregate data and contains no identifiable individual-level information. The authors declare no competing interests and received no specific funding for this work. We would be glad to suggest reviewers on request.
+
+\bigskip
+\noindent Sincerely,\\
+Ku Kang, on behalf of all authors\\
+(Jin Yoo, Doo-Hee Lee, Jeongyun Kim, Ku Kang; Jin Yoo and Doo-Hee Lee contributed equally)\\
+CBRN Defense Research Institute, Korea Ministry of National Defense, Seoul, Republic of Korea\\
+\href{mailto:bisu9082@gmail.com}{bisu9082@gmail.com}
+
+\end{document}

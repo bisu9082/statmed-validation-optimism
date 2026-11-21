@@ -1,0 +1,383 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Supplementary Information\\[4pt]\large A leakage-aware validation framework for machine-learning prediction models on clustered longitudinal health data: simulation evidence and a 24-year surveillance case study}
+
+\begin{document}
+\maketitle
+
+\section{Data-integrity audit}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Source rows and effective report-level sample sizes}
+\begin{tabular}{lrr}
+\toprule
+Characteristic & 1996--2019 & 2020--2024 \\
+\midrule
+Country-level rows & 3,338 & 301 \\
+Unique DON identifiers & 2,789 & 298 \\
+Rows belonging to duplicated DON identifiers & 777 & 6 \\
+Exact duplicated rows & 0 & 0 \\
+Category A rows & 593 & 74 \\
+Category A reports & 459 & 73 \\
+Missing case-count rows & 1,788 (53.6\%) & 172 (57.1\%) \\
+Date range & 22 Jan 1996--26 Dec 2019 & 2 Jan 2020--27 Dec 2024 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original manuscript called 3,338 rows and 301 rows ``events.'' The revised manuscript distinguishes country-level rows from unique DON reports. No exact duplicate rows were found. Repeated identifiers generally represent multi-country rows derived from one DON report. Because the later-period file also contained three repeated identifiers, its report-level denominator is 298 rather than 301.
+
+Case counts were missing in more than half of both files. The legacy pipeline converted missing counts to zero. The audit preserves that transformation for comparability, but treats it as a modelling assumption and reports missingness-aware sensitivity analyses below. Future work should distinguish confirmed zero from unavailable information at data collection.
+
+\section{Corrections to feature engineering}
+
+\subsection{Geographic Clustering Index}
+
+The original GCI used a symmetric $\pm30$-day window. That allowed future records to alter the score of an earlier report. The corrected definition is
+\[
+\mathrm{GCI}_i = \frac{1}{\left|\{c:\mathrm{disease}(c)=d_i,\,t_i-30\leq t_c\leq t_i\}\right|}.
+\]
+Same-day rows are included because all countries named in the same released DON are available at publication time. No record dated after $t_i$ is used.
+
+\subsection{Seasonal Mismatch Anomaly}
+
+The original code computed disease--month means and SDs before cross-validation. The corrected pipeline fits the SMA reference on each training subset. Disease--month cells with fewer than five training rows use the corresponding training month reference; the global training reference is the final fallback. Strict leave-one-pathogen-out therefore does not use the held pathogen's own seasonal distribution.
+
+\subsection{Evaluation grouping}
+
+All country rows sharing a DON identifier remain in one cross-validation fold. Predictions are aggregated to report level using the maximum row probability, representing an ``alert if any country row triggers'' policy. Only 228 of 2,789 reports (8.2\%) contain more than one row, so the aggregation rule can affect only a small subset. Re-running the released pipeline with mean instead of maximum aggregation changed discrimination negligibly: grouped cross-validation AUC for M-SS moved from 0.937 (max) to 0.940 (mean), a difference of $-0.3$ percentage points, and later-period validation AUC moved by $+0.5$ percentage points. The choice of aggregation therefore does not alter any conclusion.
+
+\section{Controlled simulation design}
+
+To characterise validation optimism independently of any real archive, we generated synthetic clustered longitudinal datasets with two tunable properties. Each dataset contained 300 clusters (analogous to reports); each cluster $c$ was assigned a publication time $t_c\sim\mathrm{Uniform}(0,1)$ and $1+\mathrm{Poisson}(1.5)$ member rows. Four latent signal variables $Z_c\in\mathbb{R}^4$ generated a binary cluster-level outcome through a time-varying linear predictor $\eta_c = 2.2\,b(t_c)^\top Z_c$, where the coefficient vector rotated with time, $b(t_c)=\cos(\theta_c)\,b_0+\sin(\theta_c)\,b_\perp$ with $\theta_c=\delta\,(t_c-0.5)$ and $b_\perp\perp b_0$; the parameter $\delta$ therefore controls concept drift ($\delta=0$ gives a stationary mechanism). Observed features were the four signal variables (each $Z_{c}$ plus Gaussian noise) and eight nuisance features carrying a cluster-identity vector $a_c\sim\mathcal{N}(0,\sigma_a^2)$; $\sigma_a$ therefore controls within-cluster correlation, because rows of the same cluster share $a_c$ while the outcome does not depend on it, so memorising $a_c$ helps only when the same cluster appears in both training and test folds (leakage). A random forest (80 trees, maximum depth 12) was trained and evaluated under three regimes: naive row-level $k$-fold cross-validation ($k=4$), report-grouped cross-validation (\texttt{StratifiedGroupKFold}, $k=4$), and a temporal holdout (train $t_c<0.7$, test $t_c\geq0.7$). Predictions were aggregated to the cluster level and scored by AUROC. We swept $\sigma_a\in\{0,0.75,1.5,2.5,4.0\}$ at $\delta=0$ (leakage slice) and $\delta\in\{0,0.75,1.5,2.5,4.0\}$ at $\sigma_a=1.5$ (drift slice), averaging over five random seeds per cell, and additionally ran the full $5\times5$ factorial over both parameters (three seeds per cell). For interpretability, the nuisance correlation was summarised by the empirically measured one-way random-effects intraclass correlation coefficient (ICC(1)) of the nuisance features. In a separate experiment we varied within-cluster \emph{outcome} concordance: each row's label equalled its cluster label with probability $\rho_y$ and was otherwise drawn independently at the marginal rate, with $\rho_y\in\{0,0.25,0.5,0.75,1.0\}$ (fixed $\sigma_a=1.5$, $\delta=0$); rows were scored at the row level to mirror encounter-level clinical outcomes, and the resulting label ICC(1) was reported alongside the leakage gap.
+
+\section{Seed-specific grouped cross-validation}
+
+\begin{table}[h]
+\centering
+\caption{Five-fold StratifiedGroupKFold results at report level}
+\begin{tabular}{lccccc}
+\toprule
+Model & Seed & AUC & Sensitivity & Specificity & PPV \\
+\midrule
+M-SS & 42 & 0.9352 & 0.8911 & 0.8249 & 0.5006 \\
+M-SS & 123 & 0.9378 & 0.8889 & 0.8348 & 0.5145 \\
+M-SS & 456 & 0.9352 & 0.8976 & 0.8296 & 0.5093 \\
+M-SS & 789 & 0.9373 & 0.9041 & 0.8330 & 0.5162 \\
+M-SS & 2024 & 0.9380 & 0.9129 & 0.8305 & 0.5147 \\
+\midrule
+M-Year & 42 & 0.9640 & 0.9107 & 0.8888 & 0.6174 \\
+M-Year & 123 & 0.9592 & 0.9063 & 0.8854 & 0.6091 \\
+M-Year & 456 & 0.9612 & 0.9063 & 0.8815 & 0.6012 \\
+M-Year & 789 & 0.9629 & 0.9129 & 0.8871 & 0.6144 \\
+M-Year & 2024 & 0.9572 & 0.8998 & 0.8803 & 0.5968 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each seed produced one out-of-fold prediction for all 2,789 reports, including 459 Category A reports. Threshold metrics use $P\geq0.50$.
+
+\section{Seed-specific temporal holdout}
+
+The temporal holdout trained on 2,697 rows dated through 2014 and tested on 641 rows from 2015--2019. Test rows aggregated to 592 reports, including 120 Category A reports.
+
+\begin{table}[h]
+\centering
+\caption{Temporal holdout results, 2015--2019}
+\begin{tabular}{lccccc}
+\toprule
+Model & Seed & AUC & Sensitivity & Specificity & PPV \\
+\midrule
+M-SS & 42 & 0.6266 & 0.4917 & 0.8750 & 0.5000 \\
+M-SS & 123 & 0.6322 & 0.4917 & 0.8729 & 0.4958 \\
+M-SS & 456 & 0.6227 & 0.4750 & 0.8750 & 0.4914 \\
+M-SS & 789 & 0.6267 & 0.4750 & 0.8750 & 0.4914 \\
+M-SS & 2024 & 0.6322 & 0.5083 & 0.8581 & 0.4766 \\
+\midrule
+M-Year & 42 & 0.8172 & 0.6333 & 0.7945 & 0.4393 \\
+M-Year & 123 & 0.7969 & 0.5000 & 0.8008 & 0.3896 \\
+M-Year & 456 & 0.8035 & 0.5167 & 0.7839 & 0.3780 \\
+M-Year & 789 & 0.7917 & 0.4500 & 0.8030 & 0.3673 \\
+M-Year & 2024 & 0.8070 & 0.6250 & 0.7839 & 0.4237 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Strict leave-one-pathogen-out validation}
+
+\begin{table}[h]
+\centering
+\caption{Strict LOPO detection at report level, mean$\pm$SD across five seeds}
+\begin{tabular}{lrrcc}
+\toprule
+Held pathogen & Rows & Reports & M-SS detection & M-Year detection \\
+\midrule
+Ebola virus & 436 & 308 & 0.397$\pm$0.008 & 0.319$\pm$0.021 \\
+Marburg fever & 54 & 52 & 0.769$\pm$0.045 & 0.550$\pm$0.113 \\
+Lassa fever & 39 & 37 & 0.389$\pm$0.015 & 0.416$\pm$0.024 \\
+Plague & 37 & 36 & 0.717$\pm$0.036 & 0.606$\pm$0.063 \\
+Anthrax & 18 & 18 & 0.311$\pm$0.084 & 0.844$\pm$0.025 \\
+Tularemia & 5 & 5 & 0.400$\pm$0.200 & 0.520$\pm$0.179 \\
+\midrule
+Macro mean & & & 0.497 & 0.543 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The held pathogen was absent from model fitting and the SMA reference. Values are threshold-dependent. The very small Tularemia and Anthrax report counts make their estimates unstable. The previous 27.3\% result was removed because it combined a West Africa Ebola epidemic holdout with whole-pathogen holdouts for other agents.
+
+\section{Later-period temporal validation and uncertainty}
+
+\begin{table}[h]
+\centering
+\caption{Report-level confusion matrices, 2020--2024}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & TP & FN & TN & FP & Sens. & Spec. & PPV & Brier \\
+\midrule
+M-SS & 55 & 18 & 141 & 84 & 0.753 & 0.627 & 0.396 & 0.215 \\
+M-Year & 58 & 15 & 143 & 82 & 0.795 & 0.636 & 0.414 & 0.214 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One thousand bootstrap replicates sampled 137 disease--time clusters. M-SS AUC was 0.779 (95\% interval 0.706--0.864), sensitivity 0.756 (0.660--0.917), specificity 0.628 (0.536--0.704), and PPV 0.384 (bootstrap interval approximately 0.194--0.575). Paired M-SS minus M-Year differences were: AUC $-0.024$ ($-0.078$ to 0.067), sensitivity $-0.037$ ($-0.130$ to 0.140), specificity $-0.009$ ($-0.071$ to 0.051), and PPV $-0.016$ ($-0.067$ to 0.040). Every interval included zero.
+
+\section{Calibration, decision-curve, and robustness stress tests}
+
+\begin{table}[h]
+\centering
+\caption{Calibration summaries in the 2020--2024 temporal validation set}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Brier & Mean predicted & Observed & O:E & Calibration slope \\
+\midrule
+M-SS & 0.215 & 0.467 & 0.245 & 0.524 & 0.762 \\
+M-Year & 0.214 & 0.458 & 0.245 & 0.534 & 0.731 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both specifications overpredicted the proxy outcome prevalence in the later-period temporal validation set. Calibration-in-the-large was therefore inadequate for direct resource allocation, even though discrimination was moderate and Brier scores were similar.
+
+\begin{table}[h]
+\centering
+\caption{Case-count missingness sensitivity for M-SS in 2020--2024}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Specification & AUC & Brier & Sens. & Spec. & PPV & TP & FP & FN \\
+\midrule
+Zero imputation & 0.779 & 0.215 & 0.753 & 0.627 & 0.396 & 55 & 84 & 18 \\
+Zero + missing indicator & 0.794 & 0.210 & 0.767 & 0.622 & 0.397 & 56 & 85 & 17 \\
+Median + missing indicator & 0.739 & 0.224 & 0.767 & 0.556 & 0.359 & 56 & 100 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adding a missingness indicator did not reduce temporal-validation performance, whereas replacing missing counts with the training median degraded performance. This pattern supports the manuscript's interpretation that missingness is informative and must be treated as part of the validation problem.
+
+\begin{table}[h]
+\centering
+\caption{Temporal-block internal--external validation, AUC mean$\pm$SD across five seeds}
+\begin{tabular}{lrrrr}
+\toprule
+Held-out period & Reports & Positive reports & M-SS AUC & M-Year AUC \\
+\midrule
+1996--2004 & 1,009 & 192 & 0.804$\pm$0.004 & 0.849$\pm$0.001 \\
+2005--2009 & 624 & 57 & 0.941$\pm$0.003 & 0.945$\pm$0.005 \\
+2010--2014 & 564 & 90 & 0.490$\pm$0.006 & 0.500$\pm$0.016 \\
+2015--2019 & 592 & 120 & 0.628$\pm$0.004 & 0.803$\pm$0.010 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Temporal-block validation was intentionally interpreted as a heterogeneity stress test rather than as a replacement for prospective validation. The low 2010--2014 AUCs indicate a major calendar-period shift and show why a single grouped cross-validation estimate is not sufficient.
+
+\begin{table}[h]
+\centering
+\caption{Selected decision-curve net-benefit values for M-SS}
+\begin{tabular}{lrrr}
+\toprule
+Risk threshold & 0.10 & 0.20 & 0.50 \\
+\midrule
+Net benefit & 0.161 & 0.095 & $-0.097$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the endpoint is a methodological proxy, decision-curve analysis was used only to show threshold dependence. It should not be read as evidence that either model is ready for operational deployment.
+
+\section{Cascade scenarios}
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity--specificity tradeoff of cascade processing}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Scenario & TP & FN & TN & FP & Sensitivity & Specificity & PPV \\
+\midrule
+S0, no cascade & 55 & 18 & 141 & 84 & 0.753 & 0.627 & 0.396 \\
+S1, forward 30-day cascade & 69 & 4 & 130 & 95 & 0.945 & 0.578 & 0.421 \\
+S2, cascade + taxonomy & 69 & 4 & 130 & 95 & 0.945 & 0.578 & 0.421 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cascade was implemented prospectively in time: an alert could propagate only to later reports. S1/S2 recovered 14 additional positive reports but produced 11 additional false positives. Nomenclature normalisation did not alter the aggregate confusion matrix in this report-level rerun.
+
+\enlargethispage{8\baselineskip}
+\section{Reproducibility map}
+\small
+
+\begin{itemize}
+\item \texttt{code/validate\_and\_reanalyse.py}: data audit, causal GCI, fold-fitted SMA, grouped CV, temporal holdout, strict LOPO, later-period temporal validation, cascade.
+\item \texttt{code/bootstrap\_external.py}: disease--time cluster bootstrap for the later-period temporal validation set.
+\item \texttt{code/make\_verified\_figures.py}: all revised main-text figures.
+\item \texttt{jbi\_additional\_analyses.py}: calibration summaries, decision-curve illustration, case-count missingness sensitivity, and temporal-block internal--external validation for the JBI version.
+\item \texttt{verified\_results/verified\_results.json}: machine-readable metrics.
+\item \texttt{verified\_results/temporal\_predictions\_verified.csv}: report-level temporal-validation predictions.
+\item \texttt{verified\_results/temporal\_cluster\_bootstrap.json}: uncertainty intervals.
+\item \texttt{jbi\_additional\_analyses.json}: machine-readable stress-test outputs added for the JBI version.
+\item \texttt{sim/}: controlled-simulation code (factorial ICC$\times$drift grid, outcome-concordance and model-family robustness experiments) and cached results.
+\item \texttt{ehr/}: hospital-readmission analysis code and summary for the second dataset.
+\item \texttt{leakage\_diagnostic.py}: released pre-modelling diagnostic (feature ICC, label ICC, temporal shift $\to$ expected leakage and temporal-optimism regimes).
+\end{itemize}
+
+\normalsize
+\section{Model-family robustness of the simulation}
+
+The two governing effects were re-derived with two additional learners on the simulation data (three seeds; leakage slice at drift $\delta=0$, drift slice at fixed $\sigma_a=1.5$). Temporal optimism under drift is model-agnostic, whereas the row-level leakage gap is realised only by sufficiently flexible learners.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Leakage gap (naive $-$ grouped CV) and optimism gap (grouped $-$ temporal), in AUROC percentage points, by model family.}
+\begin{tabular}{llccc}
+\toprule
+Gap & Model & low & mid & high \\
+\midrule
+\multirow{2}{*}{Leakage gap (by within-cluster correlation)} & Logistic regression & $-0.2$ & $-0.2$ & $-0.1$ \\
+ & Gradient boosting & 0.7 & 3.8 & 4.3 \\
+\midrule
+\multirow{2}{*}{Optimism gap (by concept drift)} & Logistic regression & $-1.5$ & 8.9 & 19.8 \\
+ & Gradient boosting & $-1.8$ & 6.5 & 20.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Random forests (main text) behaved like gradient boosting. The near-zero leakage gap for logistic regression is expected: a linear model cannot memorise the cluster-identity nuisance features that carry the leak, so row grouping changes little. Concept-drift optimism, by contrast, appears for every model family because it reflects a genuine train--test distribution shift rather than memorisation.
+
+A lightweight diagnostic implementing these checks (\texttt{leakage\_diagnostic.py}) is released with the code: given a table with a cluster identifier, optional time column, features, and label, it returns the feature ICC, the label ICC, the repeated-cluster fraction (the share of observations in clusters of size at least two), and a temporal label shift, and reports the expected leakage and temporal-optimism regimes before a model is trained. The repeated-cluster fraction is the structural third condition: an archive of mostly singleton clusters (for example the DON archive, where about 92\% of reports are single-row) shows little row-level leakage even at high feature and label ICC, and is dominated instead by the temporal term.
+
+\section{Generative-model robustness of the simulation}
+
+To check that the leakage and optimism patterns are not an artefact of the simulation's linear outcome model, we regenerated the two slices with a nonlinear cluster-level outcome (a linear predictor augmented with a pairwise interaction and a quadratic term; otherwise identical design, four seeds, \texttt{n\_jobs}=1). The qualitative behaviour reproduced: the leakage gap grew with within-cluster feature correlation and the optimism gap grew with drift.
+
+\begin{table}[h]
+\centering
+\caption{Nonlinear generative mechanism: leakage gap (naive $-$ grouped) and optimism gap (grouped $-$ temporal), AUROC percentage points.}
+\begin{tabular}{lccc}
+\toprule
+Slice & low & mid & high \\
+\midrule
+Leakage gap (by feature correlation $\sigma_a$) & 4.8 & 6.4 & 9.4 \\
+Optimism gap (by drift $\delta$) & $-4.0$ & 2.8 & 16.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Equivalence and power of the later-period comparison}
+
+The later-period between-model comparison returned no significant difference (cluster-bootstrap AUROC difference $-0.024$, 95\% interval $-0.078$ to 0.067). A two one-sided test against a prespecified $\pm0.05$ AUROC equivalence margin did not establish equivalence (90\% interval $-0.072$ to 0.052, extending beyond the lower margin; TOST $p=0.20$), and the comparison had only about 0.26 power to detect a true 0.05 AUROC difference at the observed cluster-bootstrap dispersion (SD 0.038). The later-period result should therefore be read as an absence of demonstrated superiority under leakage-aware validation, not as proven equivalence; an adequately powered equivalence claim would require a larger independent cohort.
+
+\section{External confirmation of the label-ICC null condition on real data}
+
+The simulation varies within-cluster outcome concordance directly; to test the same null condition on real data rather than only in simulation, we applied the row-level leakage test to two additional clustered datasets with comparable repeated structure but very different outcome concordance. The first is a public molecule-receptor bioactivity resource (M2OR; 51{,}495 compound-receptor pairs, 768 compounds, binary response), a non-health clustered prediction problem included to show that the decomposition is a property of clustered data in general; the natural cluster is the compound and labels are moderately concordant within compound. The second is the hospital-readmission dataset, where the patient is the cluster and the outcome is essentially independent across a patient's admissions. Both have a high repeated-cluster fraction and similar feature ICC, so they differ chiefly in label ICC. A histogram gradient-boosting model was scored under naive row-level and cluster-grouped five-fold cross-validation (three seeds).
+
+\begin{table}[h]
+\centering
+\caption{Real-data confirmation of the label-ICC null condition. With repetition and feature ICC held roughly constant, the row-level leakage gap is realised only where the outcome is concordant within clusters.}
+\begin{tabular}{lcccc}
+\toprule
+Dataset (cluster) & repeated frac. & feature ICC & label ICC & leakage gap (pp) \\
+\midrule
+Molecule-receptor bioactivity (compound) & 1.00 & 0.35 & 0.17 & 6.3 \\
+Hospital readmission (patient) & 0.46 & 0.37 & $-0.02$ & 0.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The leakage gap was 6.3 AUROC percentage points where the label was concordant within clusters (naive 0.889 versus grouped 0.826) and 0.1 points where it was not, despite comparable repetition and feature correlation. This reproduces, on real data, the $\rho_Y\approx0$ null condition previously demonstrated only in simulation. The surveillance archive completes the picture as the low-recurrence case: although its feature and label ICCs are high, about 92\% of reports are single-row at the evaluation unit, so little row-level leakage can be realised and its optimism is dominated by the temporal term.
+
+\section{Supplementary figures}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{Fig4_CascadeTradeoff.png}
+\caption{\textbf{Cascade propagation is a sensitivity--specificity trade-off (surveillance case study).} \textbf{a}, Sensitivity, specificity, and PPV for individual report scoring (S0), a forward-only 30-day cascade (S1), and cascade plus nomenclature normalisation (S2); S2 equalled S1. \textbf{b}, Movement in specificity--sensitivity space from S0 to S1/S2 ($+$19.2 sensitivity, $-$4.9 specificity points). \textbf{c}, Absolute counts: the cascade added 14 true positives (55$\to$69) at the cost of 11 false positives (84$\to$95).}
+\label{fig:cascade}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{FigS_SecondaryOutcome.png}
+\caption{\textbf{The same optimism pattern for a genuinely predictive outcome.} AUROC for report escalation (same-disease follow-up within 90 days) under naive row-level cross-validation, report-grouped cross-validation, and 2015--2019 temporal holdout, using the M-SS feature set (mean$\pm$SD across five seeds).}
+\label{fig:secondary}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{Fig2_StrictLOPO.png}
+\caption{\textbf{Strict leave-one-pathogen-out (LOPO) validation.} \textbf{a}, Report-level detection for each held-out pathogen (mean$\pm$SD across five seeds; $n$ = held-out reports); every row of the named pathogen was removed from both training and the seasonal reference. \textbf{b}, Unweighted macro-average detection across the six prespecified pathogens. \textbf{c}, Per-pathogen difference (M-SS minus M-Year) with combined SD; differences scatter around zero, and small-$n$ pathogens (grey) are unstable. LOPO estimates are descriptive and threshold-dependent.}
+\label{fig:lopo}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{Fig5_MethodologicalStressTests.png}
+\caption{\textbf{Methodological stress tests requested by prediction-model validation guidance.} \textbf{a}, Calibration curves for the 2020--2024 later-period validation set. \textbf{b}, Decision-curve illustration for proxy triage thresholds; net benefit is threshold-dependent and should not be interpreted as operational utility without an explicit cost model. \textbf{c}, Case-count missingness sensitivity for M-SS in 2020--2024. \textbf{d}, Temporal-block internal--external validation across four calendar periods (mean$\pm$SD across five seeds).}
+\label{fig:stress}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig1_LeakageAwareValidation.png}
+\caption{\textbf{Leakage-aware validation changes apparent performance.} \textbf{a}, Report-grouped five-fold cross-validation versus 2015--2019 temporal-holdout AUROC for M-SS and M-Year (mean$\pm$SD across five seeds). \textbf{b}, Optimism, defined as the grouped-CV minus temporal-holdout AUROC gap, by model. \textbf{c}, The seven validation corrections that distinguish the earlier pipeline from the leakage-aware re-analysis.}
+\label{fig:validation}
+\end{figure}
+
+\section{Target estimand and validation role}
+
+\begin{table}[h]
+\centering
+\caption{Target estimand and validation role}
+\label{tab:estimand}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Component & Specification \\
+\midrule
+Evaluation unit & DON report, not country-level row; multi-country report probabilities aggregated by maximum row-level probability. \\
+Prediction time & Date of report publication, using only information available on or before that date. \\
+Target population & Public WHO DON reports in the same reporting ecosystem; 2020--2024 data are later-period temporal validation, not independent prospective validation. \\
+Outcome role & CDC Category A match used as a reproducible methodological proxy for validation behaviour. \\
+Intended interpretation & Ranking or triage score for methodological audit; not autonomous diagnosis, not unknown-pathogen discovery, and not a deterministic Category A lookup replacement. \\
+Threshold policy & Default $P\geq0.50$ used for comparability; decision-curve analysis examines threshold dependence. \\
+Dependence structure & Country rows nested within reports and reports clustered within disease--time episodes; uncertainty estimated with report grouping and disease--time cluster bootstrap. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

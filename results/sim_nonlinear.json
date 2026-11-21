@@ -1,0 +1,38 @@
+{
+  "leak_sa0.0": {
+    "naive": 0.8528,
+    "grouped": 0.8052,
+    "temporal": 0.8514,
+    "leak_gap_pp": 4.8
+  },
+  "leak_sa1.5": {
+    "naive": 0.8601,
+    "grouped": 0.7964,
+    "temporal": 0.8361,
+    "leak_gap_pp": 6.4
+  },
+  "leak_sa4.0": {
+    "naive": 0.8789,
+    "grouped": 0.7849,
+    "temporal": 0.8167,
+    "leak_gap_pp": 9.4
+  },
+  "drift_d0.0": {
+    "naive": 0.8601,
+    "grouped": 0.7964,
+    "temporal": 0.8361,
+    "opt_gap_pp": -4.0
+  },
+  "drift_d1.5": {
+    "naive": 0.8335,
+    "grouped": 0.7551,
+    "temporal": 0.7275,
+    "opt_gap_pp": 2.8
+  },
+  "drift_d4.0": {
+    "naive": 0.7811,
+    "grouped": 0.6873,
+    "temporal": 0.5256,
+    "opt_gap_pp": 16.2
+  }
+}

@@ -1,0 +1,8 @@
+# Deterministic canonical environment (recorded 2026-11-21)
+python==3.10.12
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+xgboost==2.1.4
+matplotlib==3.10.9

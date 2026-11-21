@@ -1,0 +1,314 @@
+%% IEEE Journal of Biomedical and Health Informatics (JBHI) -- IEEEtran two-column
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Predicting Validation Optimism Before Training: A Leakage-Aware Diagnostic for Clustered Longitudinal Health Data}
+
+\author{Jin~Yoo,
+        Doo-Hee~Lee,
+        Jeongyun~Kim,
+        and~Ku~Kang%
+\thanks{J. Yoo, D.-H. Lee, and K. Kang are with the CBRN Defense Research Institute, Korea Ministry of National Defense, Seoul, Republic of Korea.}%
+\thanks{J. Kim is with the Department of Chemical and Biological Engineering, Seoul National University, Seoul, Republic of Korea.}%
+\thanks{Corresponding author: Ku Kang (e-mail: bisu9082@gmail.com).}%
+\thanks{Jin Yoo and Doo-Hee Lee contributed equally and are co-first authors.}}
+
+\markboth{IEEE Journal of Biomedical and Health Informatics}%
+{Yoo \MakeLowercase{\textit{et al.}}: Predicting Validation Optimism Before Training}
+
+\maketitle
+
+\begin{abstract}
+Prediction models built on clustered, longitudinal health data (electronic health records, disease registries, and surveillance archives) often report high internal accuracy that does not survive temporally separated evaluation. We present a pre-training diagnostic that predicts, from three measurable data properties, when and by how much conventional validation will be optimistic, and we release it as an open tool. The diagnostic rests on a leakage-aware audit that fixes the evaluation unit, prediction time, admissible information, outcome role, threshold policy, and uncertainty structure before models are compared, together with a first-order decomposition linking row-level leakage to within-cluster feature correlation and outcome concordance, and temporal optimism to drift in the prediction mechanism. We tested the decomposition in controlled simulations and demonstrated the audit on a 24-year WHO Disease Outbreak News archive and on 101,766 hospital encounters, regenerating every value in a single version-pinned environment. On the surveillance archive, grouped internal AUC (0.937 and 0.961) fell to 0.628 and 0.803 at temporal holdout, later-period between-model differences were not significant (cluster-bootstrap AUC difference $-0.024$, 95\% interval $-0.078$ to 0.067), and strict leave-one-pathogen-out detection was near 50\%. On hospital readmission, patient grouping barely changed discrimination because the outcome was not concordant within patients, exactly as the diagnostic predicts. The direction and size of validation optimism thus reduce to data properties estimable before training, identifying when grouped and temporal validation are required.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Clinical prediction models, model validation, data leakage, clustered data, temporal validation, reproducibility, biosurveillance.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+
+Digital epidemiology uses online reports, search activity, and other rapidly available data to complement conventional public-health surveillance\cite{Salathe2012,Brownstein2009}. Systems such as HealthMap and other event-based surveillance platforms showed that unstructured open-source information can improve situational awareness across borders\cite{Freifeld2008}. Related infodemiology work also demonstrated both the reach and the fragility of non-traditional data streams\cite{Lazer2014}. The WHO International Health Regulations provide the governing framework for notification and response, while WHO event-based surveillance programmes increasingly operate in data-rich environments.
+
+Flexible prediction algorithms can summarise complex surveillance signals, but high internal discrimination does not establish temporal or operational validity. Clinical and public-health AI studies repeatedly show that site, time, coding, acquisition, and preprocessing artefacts can be learned instead of the intended biomedical signal\cite{Wynants2020,Roberts2021,Kapoor2023,Zech2018,Geirhos2020}. Random row-level cross-validation is especially vulnerable when multiple observations arise from the same report or outbreak cluster; the general phenomenon of information leaking from training into evaluation, and the need for subject- or record-aware splitting, is well documented\cite{Kaufman2012,Saeb2017,Bussola2021,Varma2006,Ambroise2002,Krstajic2014}. Small effective sample sizes can also make cross-validation estimates unstable\cite{Varoquaux2018,Bengio2004}. What is less established, and what we address, is a quantitative account of \emph{when} and \emph{how much} such leakage inflates performance: prior work establishes that grouped or subject-wise validation should be used, but not which measurable data properties determine whether it changes conclusions, nor how to anticipate the effect before a model is built. Responsible evaluation therefore requires explicit intended-use definitions, separation of feature fitting from evaluation data, grouped resampling, temporal validation, calibration assessment, and reporting of clinically or operationally relevant errors\cite{Collins2015,Collins2024,Wolff2019,Moons2025,Riley2024,Luo2016,Klement2023}.
+
+The WHO Disease Outbreak News (DON) archive is a useful test bed because it contains repeated, time-stamped reports across diseases and countries\cite{Carlson2023}. It is also a difficult benchmark. A single DON report may generate several country-level rows; the same outbreak may produce many reports; disease prevalence changes across calendar epochs; and missing case counts are common. Calendar year may therefore encode outbreak identity. Conversely, removing year does not by itself guarantee transportability if other features are computed using future records or disease-specific information from the evaluation set. Because Category A status is a deterministic function of the reported disease name, we use it deliberately as a controlled methodological test-bed: this fixes the estimand, isolates the effect of validation choices from outcome ambiguity, and means the exercise should be read as a study of validation \emph{behaviour} rather than as genuine pathogen forecasting.
+
+
+
+This work sits at the intersection of prediction-model reporting standards, validation under dependence, and event-based surveillance. Guidance has moved from checklists toward explicit appraisal of intended use, provenance, missingness, calibration, updating, and transportability\cite{Collins2015,Collins2024,Wolff2019,Moons2025,Luo2016,Klement2023}, and clinical prediction methodology stresses interpreting discrimination alongside calibration, sample-size uncertainty, and internal--external validation\cite{Steyerberg2010,RileyExternal,RileySample,RileyIECV,Harrell1996,Efron1983}. AI-specific reporting frameworks (CONSORT-AI, SPIRIT-AI, DECIDE-AI, CLAIM, MI-CLAIM) converge on the same requirement, that evaluation approximate intended use and report uncertainty and failure modes rather than a single favourable estimate\cite{Liu2020,Vasey2022}. Prior event-based surveillance systems showed that informal data streams can support epidemic intelligence but suffer instability, changing denominators, and incomplete metadata\cite{Freifeld2008}; the present work does not ask whether a new detector is deployment-ready, but how analysts should audit validation claims when clustered longitudinal reporting makes random validation optimistic.
+
+In this work we make three contributions. First, we specify a leakage-aware validation audit for prediction models on clustered longitudinal health data: before any model comparison, the analyst fixes the evaluation unit, the prediction time, the admissible information, the role of the outcome, the threshold policy, and the uncertainty structure. Second, we give a simple diagnostic decomposition of validation optimism. Row-level leakage requires both repeated-cluster information in the predictors and within-cluster outcome concordance; temporal optimism requires a change in the prediction mechanism or covariate distribution between development and evaluation periods. The measurable quantities (feature ICC, label ICC, and a drift contrast) therefore indicate, before model fitting, which validation design is likely to be misleading. Third, we demonstrate the audit end-to-end on the 24-year DON archive and on a structurally different hospital-readmission task, asking six concrete questions: (i) how much do performance estimates change after grouping country rows by DON report; (ii) how do fold-fitted, past-only features affect temporal performance; (iii) what is the strict leave-one-pathogen-out performance when an entire named pathogen is removed from training; (iv) how does a cascade rule trade sensitivity against specificity and false-alert burden; (v) how well are the temporal-validation probabilities calibrated; and (vi) are conclusions robust to case-count missingness handling and temporal-block internal--external validation? CDC Category A status is retained only as a reproducible proxy label; because disease identity is available in DON data and is required to construct disease-specific features, the demonstration should not be read as discovering an unknown pathogen or replacing deterministic Category A lookup. Notably, this optimism is specific to how a model is validated, not a blanket verdict on health forecasting: time-series models of syndromic surveillance streams can and do transport across settings when evaluated causally, and the audit is intended precisely to separate the two cases. Because the governing factors are generic, the diagnostic transfers to prediction models built on clustered, longitudinally reported health data, from electronic health records to disease registries and wearable time series.
+
+\section{Results}
+
+\subsection{Two data properties govern the magnitude of validation optimism (simulation)}
+
+We first established, in a controlled simulation of clustered longitudinal data, that the direction and size of validation optimism are predictable functions of measurable data properties rather than idiosyncrasies of any one archive (Fig.~\ref{fig:sim}; design in Methods). As within-cluster correlation increased with the outcome mechanism held stationary, report-grouped cross-validation stayed stable (AUROC $\approx$ 0.82--0.85) while naive row-level cross-validation inflated, widening the leakage gap from 0.8 to 8.9 percentage points (Fig.~\ref{fig:sim}a). Introducing concept drift made grouped internal validation progressively optimistic relative to a temporal holdout, widening the optimism gap from 0 to 19.0 points and collapsing temporal discrimination below chance under strong drift (Fig.~\ref{fig:sim}b). A full $5\times5$ factorial confirmed the two mechanisms act independently: the leakage gap tracked the measured ICC (to about 9 points at ICC~$\approx$~0.81) and the optimism gap tracked drift (to about 19 points), combining in the high--high corner (Fig.~\ref{fig:sim}d,e). The effect was model-family dependent in an informative way (Supplementary Table~S11): temporal optimism under drift was essentially model-agnostic (to about 20 points for both gradient boosting and logistic regression), but the row-level leakage gap appeared only for flexible learners (to 4--9 points for tree ensembles, near zero for logistic regression), because only a flexible model can memorise cluster identity from nuisance features. An analyst can therefore estimate feature ICC, label ICC, the repeated-cluster fraction, and drift of a candidate dataset with the released diagnostic and anticipate, before training, which conventional estimate will be optimistic; the ordering naive $>$ grouped $>$ temporal is the expected signature of within-cluster correlation, outcome concordance, and non-stationarity, and reproduced under a second, nonlinear generative mechanism (Supplementary Material).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Fig_Simulation.png}
+\caption{\textbf{Three measurable data properties govern validation optimism in a controlled simulation of clustered longitudinal data.} \textbf{a}, As within-cluster correlation increases (measured ICC; no drift), report-grouped cross-validation is stable while naive row-level cross-validation inflates. \textbf{b}, As concept drift increases (coefficient rotation $\delta$; fixed correlation), grouped internal validation becomes optimistic relative to temporal holdout, which collapses toward and below chance. \textbf{c}, The row-level leakage gap (naive $-$ grouped) grows with within-cluster \emph{outcome} concordance (label ICC); the hospital-readmission dataset (markers, outcome ICC $\approx0$) reproduces the near-zero gap. \textbf{d--e}, Full $5\times5$ factorial: the leakage gap (\textbf{d}) tracks measured ICC and the optimism gap (\textbf{e}) tracks drift, so the surfaces act as a look-up for the expected optimism of a dataset with known ICC and drift. Lines/markers are means over three to five seeds; bands are $\pm$1 SD; dashed line marks chance.}
+\label{fig:sim}
+\end{figure}
+
+\subsection{Cohort integrity and effective sample size}
+
+The 1996--2019 source contained 3,338 country-level rows but only 2,789 unique DON report identifiers. A total of 777 rows belonged to a report identifier appearing more than once. Category A labels occurred in 593 rows but 459 unique reports. Case counts were missing in 1,788 rows (53.6\%). The 2020--2024 dataset contained 301 rows, 298 unique reports, 74 Category A rows, and 73 Category A reports; 172 rows (57.1\%) had missing case counts. Missing case counts were retained with a zero value in the primary analysis to mirror a common default, but this was treated as an assumption and examined in missingness-aware sensitivity analyses (Supplementary Table~S1).
+
+All primary performance results below use the DON report as the evaluation unit. For multi-country reports, the maximum row-level probability was used because the operational question is whether any component of a report triggers review. This reduced pseudoreplication but does not remove correlation between successive reports from the same outbreak; cluster bootstrap intervals were therefore used for the later-period validation.
+
+\subsection{Grouped cross-validation substantially overestimated temporal performance}
+
+M-SS achieved grouped five-fold cross-validation AUC 0.937$\pm$0.001, while M-Year achieved 0.961$\pm$0.003 (mean$\pm$SD across five seeds). In the 2015--2019 temporal holdout, AUC fell to 0.628$\pm$0.004 for M-SS and 0.803$\pm$0.010 for M-Year (Table~\ref{tab:validation}; Supplementary Fig.~S5; per-seed values in Supplementary Tables~S2 and~S3). The corresponding CV-to-temporal gaps were 30.9 and 15.8 percentage points. An M-SS temporal-holdout AUC of 0.628 is close to chance (0.5); the honest reading is therefore a negative result (the spatial--seasonal model did not transport to the held-out period) rather than evidence of moderate retained performance. Thus, the leakage-aware analysis did not support the original claim that calendar year was the primary driver of the temporal performance gap. Year retained predictive information in the 2015--2019 holdout, while the year-free model showed greater optimism.
+
+\begin{table*}[!t]
+\caption{Leakage-aware validation performance at report level}
+\label{tab:validation}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{llcccc}
+\toprule
+Validation & Model & AUC & Sensitivity & Specificity & PPV \\
+\midrule
+Grouped 5-fold CV & M-SS & 0.937$\pm$0.001 & 0.899 & 0.831 & -- \\
+ & M-Year & 0.961$\pm$0.003 & 0.907 & 0.885 & -- \\
+Temporal holdout, 2015--2019 & M-SS & 0.628$\pm$0.004 & 0.488 & 0.871 & 0.491$^{a}$ \\
+ & M-Year & 0.803$\pm$0.010 & 0.545 & 0.793 & 0.400$^{a}$ \\
+Temporal validation, 2020--2024 & M-SS & 0.779 & 0.753 & 0.627 & 0.396 \\
+ & M-Year & 0.804 & 0.795 & 0.636 & 0.414 \\
+\bottomrule
+\end{tabularx}
+\medskip
+
+\footnotesize PPV, positive predictive value. Threshold metrics use $P\geq0.50$. CV and temporal-holdout values are means across five seeds; AUC includes SD. $^{a}$Mean of seed-specific PPVs.
+\end{table*}
+
+\subsection{Strict leave-one-pathogen-out performance was modest}
+
+Strict leave-one-pathogen-out (LOPO) removed all rows of each held pathogen from training and fitted the seasonal reference only on the remaining data. Report-level detection varied substantially (Supplementary Fig.~S3). M-SS detection ranged from 31.1\% for Anthrax to 76.9\% for Marburg fever; M-Year ranged from 31.9\% for Ebola virus to 84.4\% for Anthrax. Macro-average detection was 49.7\% for M-SS and 54.3\% for M-Year (per-pathogen, per-seed values in Supplementary Table~S4). These values replace the earlier 27.3\% estimate, which mixed an epidemic-level Ebola holdout with pathogen-level holdouts for other agents and was therefore not a strict cross-pathogen estimand.
+
+
+
+\subsection{Later-period validation showed no statistically significant model superiority}
+
+The 2020--2024 later-period validation contained 298 reports, including 73 Category A reports. M-SS produced AUC 0.779, sensitivity 75.3\% (55/73), specificity 62.7\% (141/225), PPV 39.6\% (55/139), and Brier score 0.215. M-Year produced AUC 0.804, sensitivity 79.5\% (58/73), specificity 63.6\% (143/225), PPV 41.4\% (58/140), and Brier score 0.214 (Fig.~\ref{fig:temporal}; report-level confusion matrices and cluster-bootstrap intervals in Supplementary Table~S5).
+
+Cluster bootstrap used 137 disease--time clusters. M-SS AUC had a 95\% interval of 0.706--0.864; the AUC difference versus M-Year was $-0.024$ (95\% interval $-0.078$ to 0.067). The sensitivity difference was $-3.7$ percentage points (95\% interval $-13.0$ to 14.0), specificity difference $-0.9$ points (95\% interval $-7.1$ to 5.1), and PPV difference $-1.6$ points (95\% interval $-6.7$ to 4.0). On Category A reports, discordant predictions were 4 M-SS-only detections versus 7 M-Year-only detections (two-sided exact McNemar $p=0.549$). Across all reports, the numbers exclusively classified correctly were 20 and 25 ($p=0.551$). Every between-model interval included zero: the data did not demonstrate threshold-level superiority of either specification, exactly the null the pre-training diagnostic anticipated once grouped and temporal validation were enforced. This comparison was underpowered for small effects (about 0.26 power for a 0.05 AUROC difference) and did not meet a $\pm0.05$ equivalence margin, so it indicates no demonstrated superiority rather than proven equivalence (Supplementary Material).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Fig3_TemporalValidation.png}
+\caption{\textbf{Later-period validation (2020--2024; 298 reports, 73 Category~A; same WHO source, not a prospective cohort).} \textbf{a}, Receiver operating characteristic curves (AUC 0.779 for M-SS, 0.804 for M-Year). \textbf{b}, Sensitivity, specificity, and PPV at $P\geq0.50$ with cluster-bootstrap 95\% intervals. \textbf{c}, Between-model differences (M-SS minus M-Year) with 95\% intervals; all four include zero. \textbf{d}, Paired McNemar contingency for Category~A detection (discordant 4 vs 7; two-sided exact $p=0.549$).}
+\label{fig:temporal}
+\end{figure}
+
+\subsection{Cascade propagation increased sensitivity and false-alert burden}
+
+Without cascade propagation (S0), M-SS detected 55/73 positive reports and generated 84 false positives. A forward-only 30-day cascade within disease clusters (S1) detected 69/73 positive reports but generated 95 false positives, reducing specificity from 62.7\% to 57.8\%. PPV changed only from 39.6\% to 42.1\%. Adding the prespecified nomenclature map (S2) did not change aggregate performance in this report-level analysis. The cascade is therefore a sensitivity--specificity tradeoff, not an unqualified improvement (Supplementary Table~S10; Supplementary Fig.~S1).
+
+\subsection{Calibration, missingness, decision-curve, and temporal-block stress tests}
+
+Later-period probabilities were not well calibrated for direct resource allocation. Mean predicted risk exceeded the observed Category A report proportion for both models (M-SS 46.7\% predicted versus 24.5\% observed; M-Year 45.9\% versus 24.5\%), with observed-to-expected ratios of 0.52 and 0.53, respectively. Calibration slopes were 0.76 for M-SS and 0.73 for M-Year, indicating that both specifications over-predicted risk to a similar degree even when Brier scores were close (Supplementary Fig.~S4a; Supplementary Table~S6).
+
+A decision-curve illustration supported threshold-dependent rather than universal usefulness. For M-SS, net benefit was positive at lower risk thresholds (0.161 at threshold 0.10 and 0.095 at threshold 0.20), but became negative at threshold 0.50 ($-0.097$), consistent with the low PPV and high false-alert burden at the default classification threshold (Supplementary Fig.~S4b; Supplementary Table~S9). Because the outcome is a methodological proxy, these net-benefit values should be read as an interpretive stress test rather than a deployment utility claim.
+
+Case-count missingness did not explain away the main temporal-validation result, but it mattered. Adding a missingness indicator to the zero-imputation model slightly increased AUC from 0.779 to 0.794 and sensitivity from 75.3\% to 76.7\%, with specificity and PPV essentially unchanged (62.7\% to 62.2\% and 39.6\% to 39.7\%). Replacing missing counts with the training median plus a missingness indicator reduced AUC to 0.739 and PPV to 35.9\% (Supplementary Fig.~S4c; Supplementary Table~S7). Thus, missingness handling is a material modelling choice and should be reported as part of validation, not hidden inside preprocessing.
+
+Temporal-block internal--external validation across four calendar blocks showed large non-stationarity. AUCs were high for 1996--2004 and 2005--2009, poor for 2010--2014 (0.490 for M-SS and 0.500 for M-Year), and divergent in 2015--2019 (0.628 versus 0.803). This heterogeneity reinforces that a single random internal-validation summary is insufficient for clustered longitudinal reporting systems (Supplementary Fig.~S4d; Supplementary Table~S8).
+
+
+
+\subsection{Transportability to a genuinely predictive outcome}
+
+Because Category A status is deterministic given the disease name, we repeated the validation ladder on a second, non-deterministic outcome to test whether the same optimism pattern arises for a genuine forecasting target. We defined \emph{report escalation}: for each report, whether the same disease produced at least one further WHO DON report within the subsequent 90 days (prevalence 86.0\%, $n=2{,}755$ reports with complete follow-up); the outcome uses only future reporting for its definition while features remain past-only. Using the identical M-SS feature set, naive row-level cross-validation gave AUC 0.832, report-grouped cross-validation gave 0.808 (a 2.4-percentage-point leakage gap), and 2015--2019 temporal holdout gave 0.741 (a further 6.7-percentage-point optimism gap; Supplementary Fig.~S2). The same ordering, naive $>$ grouped $>$ temporal, reproduced on this genuinely predictive outcome, indicating that the leakage-aware recommendations are not artefacts of the deterministic proxy but transfer to a real forecasting task on the same archive.
+
+\subsection{A second clinical dataset refines when row-level grouping matters}
+
+To probe transportability beyond surveillance data and to test the limits of the diagnostic, we applied it to a structurally different clinical prediction task: 30-day hospital readmission in the public Diabetes 130-US-hospitals dataset (101{,}766 encounters from 71{,}518 patients; 47{,}021 encounters from the 16{,}773 patients with repeat admissions; Methods). Here the natural cluster is the patient rather than the report. In contrast to the surveillance archive, patient-grouped and naive row-level cross-validation gave almost identical discrimination (AUROC 0.674 versus 0.673 in the full cohort, leakage gap 0.1 percentage points; and 0.620 versus 0.619 among repeat-admission patients, 0.1 points), even though the routine clinical features were moderately correlated within patient (mean feature ICC 0.37).
+
+This apparent exception is in fact predicted by the diagnostic. Row-level leakage requires that cluster membership carry information about the \emph{label}, not merely the features. In the readmission task the within-patient outcome concordance was essentially nil (label ICC $-0.02$): whether an admission is followed by readmission is largely independent across a patient's admissions, so memorising patient identity does not leak the label and grouping is nearly irrelevant. A dedicated simulation varying outcome concordance at fixed feature correlation confirmed the mechanism: the leakage gap grew from 0.1 to 7.2 AUROC points as the label ICC rose from 0 to 1 (Fig.~\ref{fig:sim}c). A second real dataset with the same high repetition but concordant within-cluster labels, a public molecule-receptor bioactivity resource, shows the complementary large leakage gap (6.3 AUROC points), confirming the label-ICC null condition on real and not only simulated data (Supplementary Material). Row-level grouping is therefore essential when the outcome is shared within recurring clusters and negligible when it is not, and the diagnostics identify which regime a dataset is in before training.
+
+\section{Discussion}
+
+Validation design materially changed the apparent performance and interpretation of these models. Once rows were grouped by report, seasonal references were fitted inside training folds, GCI was restricted to past information, strict pathogen holdouts were used, and calibration, missingness, and decision-analytic stress tests were added, a conventional row-level analysis that would report a statistically confirmed 18.9-percentage-point detection gain no longer held: in 2020--2024 M-Year was numerically ahead of M-SS, but every interval included no difference and PPV stayed near 40\% for both.
+
+The grouped-CV results remain optimistic. Even after grouping by report identifier, neighbouring DON reports may describe the same outbreak, and temporal holdout performance was substantially lower. This agrees with wider evidence that leakage, clustered observations, and acquisition shifts can make internal ML validation unreliable\cite{Roberts2021,Kapoor2023,Varoquaux2018}. The temporal-block internal--external analysis confirmed substantial heterogeneity between calendar periods, including a low-performing 2010--2014 block. Internal--external cross-validation, rolling-origin evaluation, or explicit cluster-level validation should therefore be preferred when multiple outbreak clusters, sites, health systems, or calendar periods are available\cite{RileyIECV}.
+
+Year should not be described simply as a nuisance confounder. In the 2015--2019 holdout, M-Year substantially outperformed M-SS, suggesting that calendar time carried transportable information over that interval. In 2020--2024, M-Year ranked reports somewhat better, but the difference was uncertain; temporal features are better evaluated under multiple forward windows than excluded for correlating with historical clusters.
+
+As a concrete decision aid, the diagnostic would have scored the surveillance task before modelling as having concordant report-level labels but a low repeated-cluster fraction and appreciable drift, directing the analyst to the temporal holdout where an internal AUROC near 0.96 collapsed toward chance; for readmission its near-zero label ICC correctly predicted that patient grouping was unnecessary, turning a post-hoc autopsy into a decision taken before a model is trusted.
+
+The revised LOPO analysis also changes the interpretation of cross-pathogen transfer. Strict removal of an entire pathogen gave roughly 50\% macro detection (49.7\% for M-SS and 54.3\% for M-Year), with strong heterogeneity by agent. This is not evidence that the system can discover a genuinely novel disease. Both GCI and SMA require a disease grouping, and Category A status can be obtained directly once a disease is named. The benchmark is therefore useful for studying validation behaviour, not for claiming automated pathogen identification.
+
+Complete error accounting is essential. A sensitivity-only McNemar test omitted the 225 negative reports and obscured the alert burden, and cascade propagation raised sensitivity only by lowering specificity; the decision-curve illustration showed the same model could have positive net benefit at low triage thresholds yet negative net benefit at the default 0.50 threshold, so deployment decisions require stakeholder-defined thresholds and a cost model rather than a universal claim of benefit\cite{Vickers2006}. Probability estimates were imperfect (Brier about 0.215, mean predicted risk above observed prevalence), so probabilities are treated as ranking and triage scores only, and calibration should be reported with uncertainty before use for resource allocation\cite{VanCalster2016,VanCalster2019}.
+
+These results are not scepticism about health forecasting in general: the optimism we document is a property of how a model is validated on clustered, non-stationary data, not a ceiling on prediction. The distinction our framework enforces, between discrimination that survives grouped and temporally separated evaluation and discrimination that does not, is what separates a transportable forecaster from a leakage artefact, and reporting both the optimistic and the honest estimate makes it auditable rather than rhetorical.
+
+The study has five main limitations. More than half of rows lacked a case count, and missingness handling changed performance, so zero imputation is not an epidemiological truth. The 2020--2024 data came from the same WHO system and are a later-period validation, not independent prospective collection. The primary outcome is a deterministic proxy; although a genuinely predictive secondary outcome (report escalation) reproduced the pattern and the simulation established the governing factors, broader replication on independent datasets remains future work. Report grouping does not remove within-outbreak dependence, which cluster bootstrap and temporal-block validation only partly address; mean rather than maximum aggregation changed discrimination negligibly (below 0.5 points, and only 228 of 2,789 reports have multiple rows). Finally, hyperparameters were fixed rather than tuned and the 0.50 threshold was not set by a prospective utility analysis.
+
+These findings also carry a public-health implication: because surveillance increasingly governs how scarce investigation capacity is allocated, optimistic validation translates into misdirected effort and avoidable alert burden, most consequentially where review capacity is scarce, making honest, transportable validation a question of equity as well as rigour. The template relies only on routinely available fields and is released with full data and code, so it is portable to national and sub-national programmes rather than a single proprietary tool.
+
+The broader implication is methodological and, we argue, general rather than archive-specific. Our simulations and three contrasting real datasets show that the naive $>$ grouped $>$ temporal ordering, and its magnitude, are governed by measurable data properties: within-cluster feature correlation and within-cluster outcome concordance jointly determine how much random cross-validation leaks, while concept drift determines how much internal validation overstates temporally separated performance. This refines the established recommendation to use subject- or record-aware cross-validation\cite{Saeb2017,Kaufman2012}: grouping is not universally necessary but is required specifically when clusters recur, the outcome is concordant within them, and the model is flexible enough to exploit this, which turns validation auditing into a pre-modelling diagnostic of whether grouped and temporal validation are needed. We distil the audit into seven leakage-aware validation recommendations, each restating an established principle while our contribution is to quantify the magnitude of its effect and the data conditions under which it matters (Table~\ref{tab:novelty}).
+
+\begin{table*}[!t]
+\centering
+\caption{Each recommendation restates an established validation principle; the contribution of this study is the quantified effect of the corresponding leakage source on conclusions drawn from a clustered longitudinal health archive.}
+\label{tab:novelty}
+\small
+\begin{tabularx}{\linewidth}{p{0.30\linewidth} p{0.24\linewidth} X}
+\toprule
+Recommendation & Established in & Quantified effect in this study \\
+\midrule
+Group resampling by the evaluation unit & TRIPOD+AI; Riley IECV\cite{Collins2024,RileyIECV} & Report grouping still left a 30.9-percentage-point gap between grouped internal (0.937) and temporal-holdout (0.628) AUC for M-SS. \\
+Fit data-derived transformations inside training folds & PROBAST analysis domain\cite{Wolff2019} & Fitting seasonal baselines per fold rather than on all data was required to avoid inflated temporal performance. \\
+Block future information from real-time features & TRIPOD+AI\cite{Collins2024} & Restricting the clustering window to $[t-30,t]$ removed look-ahead information present in a symmetric $\pm30$-day window. \\
+Apply identical strict holdouts across subgroups & Rarely formalised & Strict leave-one-pathogen-out gave $\sim$50\% macro detection, versus a 27.3\% estimate that mixed epidemic- and pathogen-level holdouts. \\
+Restrict post-processing to decision-time information and report its cost & Decision-curve analysis\cite{Vickers2006} & A forward-only cascade raised sensitivity but lowered specificity (false positives 84$\to$95) and gave negative net benefit at the 0.50 threshold. \\
+Report the full confusion matrix and calibration & TRIPOD+AI; calibration hierarchy\cite{Collins2024,VanCalster2016} & All-report accounting and calibration (slope 0.76 and 0.73; observed-to-expected 0.52 and 0.53) qualified a positives-only, discrimination-only reading. \\
+Quantify uncertainty with cluster-aware resampling and interpret against intervals & Sample-size and IECV guidance\cite{RileySample,RileyIECV} & The cluster-bootstrap AUC-difference interval ($-0.078$ to 0.067) crossed zero, so the apparent later-period model difference was not significant. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Reporting should follow current TRIPOD+AI and risk-of-bias guidance where applicable\cite{Collins2024,Wolff2019,Moons2025}. Together these practices provide a more defensible basis for deciding whether a model merits operational evaluation\cite{Wiens2019}.
+
+\section{Conclusion}
+
+For clustered longitudinal health data, model validation is part of the scientific claim rather than a downstream technical detail. In the WHO DON archive, a leakage-aware evaluation changed both the magnitude and interpretation of apparent performance: grouped internal validation remained optimistic, temporal performance was heterogeneous, model differences in 2020--2024 were uncertain, calibration was inadequate for direct resource allocation, and cascade processing traded missed alerts for false alerts. The simulation and hospital-readmission analysis show why this is not merely a property of one archive: row-level leakage becomes consequential when clusters carry outcome information and the learner can exploit repeated clusters, and temporal optimism when the data-generating process drifts, both measurable before modelling. The resulting pre-training diagnostic gives editors, reviewers, and analysts a practical audit of whether grouped and temporal validation are required. A model that survives that ladder may merit operational evaluation; one that does not should be treated as an internal signal, not a deployable tool.
+
+\section{Methods}
+
+\subsection{Controlled simulation}
+
+To characterise validation optimism independently of any real archive, we generated synthetic clustered longitudinal datasets of 300 clusters in which two parameters independently tuned within-cluster feature correlation ($\sigma_a$, summarised as an empirical feature ICC) and concept drift ($\delta$, a time rotation of the outcome coefficients), with a separate experiment varying within-cluster outcome concordance ($\rho_y$). A random forest was scored under naive row-level cross-validation, report-grouped cross-validation, and a temporal holdout across five seeds per cell and a full $5\times5$ factorial. The complete generative design is given in the Supplementary Information.
+
+\subsection{Diagnostic approximation for validation optimism}
+
+The simulation was designed to test a simple approximation rather than to define a single favourable data-generating mechanism. Let observations $i$ be nested in clusters $c(i)$, let $S_i$ denote the model score, and write the score as the sum of a transportable signal component and a cluster-memory component,
+\[
+S_i = g(X_i) + m\{c(i)\},
+\]
+where $m\{c(i)\}$ can be learned only when the same, or a near-identical, cluster is represented in both development and validation data. In row-level cross-validation, the expected extra apparent discrimination contributed by $m$ is negligible unless two quantities are both non-zero: the predictors must carry cluster identity, measured by a feature ICC $\rho_X$, and the outcome must be concordant within cluster, measured by a label ICC $\rho_Y$. To first order,
+\[
+\Delta_{\mathrm{row}} =
+\mathrm{AUC}_{\mathrm{row\ CV}}-\mathrm{AUC}_{\mathrm{grouped\ CV}}
+\approx K_f\,\rho_X\,\rho_Y,
+\]
+where $K_f\geq0$ is a learner-dependent flexibility constant. Linear or strongly regularised models have small $K_f$ because they cannot easily encode cluster identity from nuisance variation; flexible tree ensembles have larger $K_f$. A third, structural condition is implicit in $K_f$: the leak can be realised only to the extent that observations actually recur within clusters, so an archive dominated by singleton clusters shows little row-level leakage even when $\rho_X$ and $\rho_Y$ are high. We therefore use the decomposition as a directional pre-screening heuristic rather than a point estimator: it flags which validation contrast can be optimistic through its null conditions (if $\rho_X\approx0$, $\rho_Y\approx0$, or repeated clusters are rare, row-level leakage is small), while the magnitude is read from the controlled simulation rather than predicted in closed form.
+
+Temporal optimism is different. Grouped internal validation can still be optimistic when the conditional relationship between predictors and outcome changes over time. Let $P_t(Y\mid X)$ denote the prediction mechanism at time $t$ and let $D(t_0,t_1)$ be an empirical drift contrast, such as a coefficient-rotation distance, calibration-slope change, or blockwise AUC heterogeneity. The corresponding first-order audit is
+\[
+\Delta_{\mathrm{time}} =
+\mathrm{AUC}_{\mathrm{grouped\ CV}}-\mathrm{AUC}_{\mathrm{temporal}}
+\approx K_t\,D(t_{\mathrm{train}},t_{\mathrm{test}}),
+\]
+with $K_t$ depending on model family, feature set, and evaluation window. The approximation is not used as a formal estimator of AUC loss; it is a pre-modelling diagnostic that predicts which validation contrast must be reported. The simulations varied $\rho_X$, $\rho_Y$, and drift separately to verify the null conditions and monotonicity implied by these expressions. The two real datasets exercise different terms: the surveillance archive, in which about 92\% of reports are single-row, is dominated by the temporal (drift) term, whereas the readmission dataset, with many repeat-admission patients but near-zero patient-level outcome concordance, is the clean row-level test of the $\rho_Y\approx0$ null.
+
+\subsection{Second real-world dataset: hospital readmission}
+
+To test the diagnostic on a structurally different clinical task, we used the public Diabetes 130-US-hospitals dataset\cite{Strack2014} (101{,}766 inpatient encounters, 71{,}518 patients, 1999--2008). The outcome was 30-day readmission (\texttt{readmitted}~$=$~``$<$30''); the natural cluster was the patient (\texttt{patient\_nbr}), with 16{,}773 patients contributing 47{,}021 repeat-admission encounters. Predictors were eight routinely recorded count variables (time in hospital, laboratory procedures, procedures, medications, prior outpatient/emergency/inpatient visits, and number of diagnoses) and thirteen categorical fields (demographics, admission and discharge codes, glucose and HbA1c results, and medication indicators), with ``?'' treated as missing. A histogram gradient-boosting classifier (200 iterations, maximum depth 6, learning rate 0.06) was evaluated under naive row-level cross-validation and patient-grouped cross-validation (four folds, three seeds each), scored at the encounter level by AUROC. The analysis was run on the full cohort and on the repeat-admission cohort, and the within-patient ICC(1) of both features and outcome was computed as above.
+
+\subsection{Data sources and study role}
+
+Training data were the public retrospective WHO DON database for 1996--2019\cite{Carlson2023}. Later-period data were collected from the WHO DON API for 2020--2024. The analysis used public, non-individual, aggregate outbreak reports; no personal health information was processed. The 2020--2024 data are termed a \emph{later-period validation set}, not a prospective cohort, because they were retrospectively assembled from the same WHO reporting source; this terminology is used consistently throughout to avoid implying independent prospective collection.
+
+The binary methodological proxy was whether \texttt{DiseaseLevel1} matched Ebola virus, Marburg fever, Lassa fever, plague, anthrax, tularemia, botulism, or smallpox, following the CDC Category A agent list documented at the time of analysis. This label tests validation behaviour in a temporally clustered archive; it is not proposed as a clinical diagnosis or a substitute for deterministic disease-name mapping.
+
+
+
+\subsection{Data integrity, features, and evaluation unit}
+
+Missing case counts were assigned zero in the primary analysis and examined in missingness-aware sensitivity analyses. Model fitting occurred at row level, but evaluation occurred at report level using \texttt{DONid}: for a multi-country report the maximum predicted row probability defined the report probability, and cross-validation groups were defined by \texttt{DONid} so that rows of one report never spanned training and validation folds. Both models used log case count, month, day of year, GCI, SMA, and their interaction; M-Year additionally used calendar year. GCI (an inverse count of unique reporting countries for the disease in the past 30 days) and SMA (a fold-internal disease--month $z$-score) were computed using only past, fold-internal information, so strict LOPO did not borrow the held pathogen's seasonal distribution; exact definitions are in the Supplementary Information.
+
+\subsection{Model specification}
+
+An Isolation Forest with 100 trees was fitted to training features, and its negative score was appended as one additional feature. XGBoost used 200 trees, maximum depth 4, learning rate 0.05, histogram tree construction, and class weighting equal to the training negative-to-positive ratio. Five random seeds (42, 123, 456, 789, 2024) were prespecified. The reduced ensemble size was selected for a tractable, fully reproducible audit and was fixed before the reported rerun.
+
+\subsection{Validation regimes}
+
+Grouped internal validation used five-fold \texttt{StratifiedGroupKFold} with \texttt{DONid} groups and five seeds. Temporal holdout trained on 1996--2014 and tested on 2015--2019. Strict LOPO separately removed every row of six agents with at least five rows (Ebola virus, Marburg fever, Lassa fever, plague, anthrax, and tularemia). The 2020--2024 temporal validation trained on the complete 1996--2019 data. Temporal-block internal--external validation used four calendar blocks (1996--2004, 2005--2009, 2010--2014, and 2015--2019), each held out in turn while the remaining periods formed the development data. All seasonal references and model components were fitted using the applicable training subset only.
+
+\subsection{Statistical analysis}
+
+Discrimination was quantified by AUC\cite{DeLong1988}. Threshold performance included sensitivity, specificity, PPV, NPV, and the full confusion matrix. Paired classification differences used a two-sided exact McNemar test\cite{McNemar1947}. For 2020--2024 uncertainty, reports were grouped into disease-specific clusters separated by more than 90 days; 1,000 cluster bootstrap replicates produced percentile 95\% intervals for each model and their paired differences\cite{Efron1983}. Confidence intervals were emphasised because validation precision and required sample size depend on event frequency and the target performance measure, not a universal rule of thumb\cite{RileyExternal,RileySample}. Calibration was summarised with Brier score, calibration-in-the-large, calibration slope from a logistic calibration model, observed-to-expected ratio, and grouped reliability curves\cite{VanCalster2016,VanCalster2019}. Decision-curve analysis calculated net benefit across thresholds from 0.05 to 0.60 and was interpreted only as a proxy-outcome stress test\cite{Vickers2006}. Analyses used Python, pandas, scikit-learn, SciPy, Matplotlib, and XGBoost. All models were fitted single-threaded (\texttt{n\_jobs}=1) under the five prespecified random seeds, and every reported value was regenerated in one version-pinned software environment, so the results are deterministic and bitwise reproducible across reruns.
+
+\section*{CRediT authorship contribution statement}
+
+\noindent\textbf{Jin Yoo:} Conceptualization, Methodology, Software, Data curation, Investigation, Writing -- original draft. \textbf{Doo-Hee Lee:} Data curation, Formal analysis, Software, Visualization, Writing -- original draft. \textbf{Jeongyun Kim:} Methodology, Validation, Writing -- review \& editing. \textbf{Ku Kang:} Conceptualization, Methodology, Software, Formal analysis, Supervision, Project administration, Writing -- review \& editing. Jin Yoo and Doo-Hee Lee contributed equally.
+
+\section*{Data and code availability}
+
+The 1996--2019 source dataset is available from the CGHSS/Georgetown DON repository and the 2020--2024 source reports through the WHO DON API; public release preserves WHO source attribution. All data and code used in this study are openly available at \url{https://github.com/bisu9082/statmed-validation-optimism}, including the exact raw snapshots, verified report-level predictions, cluster-bootstrap outputs, machine-readable results, the simulation and hospital-readmission analyses, the figure scripts, and the released leakage diagnostic (\texttt{leakage\_diagnostic.py}). The main analysis scripts are \texttt{code/validate\_and\_reanalyse.py}, \texttt{code/bootstrap\_external.py}, and \texttt{code/make\_verified\_figures.py}. The deposited package records the exact version-pinned software environment (Python, NumPy, pandas, SciPy, scikit-learn, and XGBoost releases) used to regenerate every reported value.
+
+\section*{Ethics statement}
+The study used public, aggregate outbreak reports and did not involve identifiable individual-level data, participant contact, or intervention. Institutional review board approval and informed consent were therefore not applicable.
+
+\section*{Author contributions}
+J.Y.: conceptualisation, methodology, software, data curation, investigation, and writing of the original draft. D.L.: data curation, formal analysis, software, visualisation, and writing of the original draft. J.K.: methodology, validation, and writing (review and editing). K.K.: conceptualisation, methodology, project administration, supervision, and writing (review and editing). Jin Yoo and Doo-Hee Lee contributed equally. All authors approved the manuscript.
+
+\section*{Competing interests}
+The authors declare no competing interests.
+
+\section*{Acknowledgment}
+During the preparation of this manuscript the authors used a large language model (Anthropic's Claude) to assist with reproducibility verification (deterministic re-execution of the analysis code in a version-pinned environment), regeneration of figures from the verified results, \LaTeX{} formatting and length compression, and language editing. The tool did not design the study, collect or interpret the data, or generate scientific claims. All results, figures, and references were reviewed and verified by the authors, who take full responsibility for the content.
+
+\section*{Supporting information}
+Additional supporting information (data-integrity audit; controlled-simulation design; seed-level grouped, temporal, and leave-one-pathogen-out results; later-period confusion matrices and cluster-bootstrap intervals; calibration, decision-curve, missingness, and temporal-block analyses; cascade scenarios; model-family robustness of the simulation; the target-estimand table; and Supplementary Figures~S1--S5) is available in the Supplementary Material accompanying this article.
+
+\begin{thebibliography}{99}
+
+\bibitem{Carlson2023} Carlson CJ, Boyce MR, Dunne M, et al. The World Health Organization's Disease Outbreak News: a retrospective database. \textit{PLOS Glob Public Health}. 2023;3:e0001083. doi:10.1371/journal.pgph.0001083.
+\bibitem{Salathe2012} Salath\'e M, Bengtsson L, Bodnar TJ, et al. Digital epidemiology. \textit{PLoS Comput Biol}. 2012;8:e1002616. doi:10.1371/journal.pcbi.1002616.
+\bibitem{Brownstein2009} Brownstein JS, Freifeld CC, Madoff LC. Digital disease detection: harnessing the Web for public health surveillance. \textit{N Engl J Med}. 2009;360:2153--2157. doi:10.1056/NEJMp0900702.
+\bibitem{Freifeld2008} Freifeld CC, Mandl KD, Reis BY, Brownstein JS. HealthMap: global infectious disease monitoring through automated classification and visualization of Internet media reports. \textit{J Am Med Inform Assoc}. 2008;15:150--157. doi:10.1197/jamia.M2544.
+\bibitem{Lazer2014} Lazer D, Kennedy R, King G, Vespignani A. The parable of Google Flu: traps in big data analysis. \textit{Science}. 2014;343:1203--1205. doi:10.1126/science.1248506.
+\bibitem{Roberts2021} Roberts M, Driggs D, Thorpe M, et al. Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans. \textit{Nat Mach Intell}. 2021;3:199--217. doi:10.1038/s42256-021-00307-0.
+\bibitem{Wynants2020} Wynants L, Van Calster B, Collins GS, et al. Prediction models for diagnosis and prognosis of COVID-19: systematic review and critical appraisal. \textit{BMJ}. 2020;369:m1328. doi:10.1136/bmj.m1328.
+\bibitem{Kapoor2023} Kapoor S, Narayanan A. Leakage and the reproducibility crisis in machine-learning-based science. \textit{Patterns}. 2023;4:100804. doi:10.1016/j.patter.2023.100804.
+\bibitem{Varoquaux2018} Varoquaux G. Cross-validation failure: small sample sizes lead to large error bars. \textit{NeuroImage}. 2018;180:68--77. doi:10.1016/j.neuroimage.2017.06.061.
+\bibitem{Collins2015} Collins GS, Reitsma JB, Altman DG, Moons KGM. Transparent reporting of a multivariable prediction model for individual prognosis or diagnosis (TRIPOD). \textit{J Clin Epidemiol}. 2015;68:134--143. doi:10.1016/j.jclinepi.2014.11.010.
+\bibitem{Collins2024} Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. \textit{BMJ}. 2024;385:e078378. doi:10.1136/bmj-2023-078378.
+\bibitem{Wolff2019} Wolff RF, Moons KGM, Riley RD, et al. PROBAST: a tool to assess the risk of bias and applicability of prediction model studies. \textit{Ann Intern Med}. 2019;170:51--58. doi:10.7326/M18-1376.
+\bibitem{Riley2024} Riley RD, Archer L, Snell KIE, et al. Evaluation of clinical prediction models (part 1): from development to external validation. \textit{BMJ}. 2024;384:e074819. doi:10.1136/bmj-2023-074819.
+\bibitem{RileyExternal} Riley RD, Debray TPA, Collins GS, et al. External validation of clinical prediction models: simulation-based sample size calculations were more reliable than rules-of-thumb. \textit{J Clin Epidemiol}. 2021;137:60--68. doi:10.1016/j.jclinepi.2021.02.011.
+\bibitem{RileySample} Riley RD, Ensor J, Snell KIE, et al. Calculating the sample size required for developing a clinical prediction model. \textit{BMJ}. 2020;368:m441. doi:10.1136/bmj.m441.
+\bibitem{RileyIECV} Debray TPA, Moons KGM, Ahmed I, Koffijberg H, Riley RD. Internal-external cross-validation helped to evaluate the generalizability of prediction models in large clustered datasets. \textit{J Clin Epidemiol}. 2021;137:83--94. doi:10.1016/j.jclinepi.2021.03.025.
+\bibitem{Wiens2019} Wiens J, Saria S, Sendak M, et al. Do no harm: a roadmap for responsible machine learning for health care. \textit{Nat Med}. 2019;25:1337--1340. doi:10.1038/s41591-019-0548-6.
+\bibitem{VanCalster2019} Van Calster B, McLernon DJ, van Smeden M, Wynants L, Steyerberg EW. Calibration: the Achilles heel of predictive analytics. \textit{BMC Med}. 2019;17:230. doi:10.1186/s12916-019-1466-7.
+\bibitem{VanCalster2016} Van Calster B, Nieboer D, Vergouwe Y, De Cock B, Pencina MJ, Steyerberg EW. A calibration hierarchy for risk models was defined: from utopia to empirical data. \textit{J Clin Epidemiol}. 2016;74:167--176. doi:10.1016/j.jclinepi.2015.12.005.
+\bibitem{DeLong1988} DeLong ER, DeLong DM, Clarke-Pearson DL. Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach. \textit{Biometrics}. 1988;44:837--845. doi:10.2307/2531595.
+\bibitem{McNemar1947} McNemar Q. Note on the sampling error of the difference between correlated proportions or percentages. \textit{Psychometrika}. 1947;12:153--157. doi:10.1007/BF02295996.
+\bibitem{Vickers2006} Vickers AJ, Elkin EB. Decision curve analysis: a novel method for evaluating prediction models. \textit{Med Decis Making}. 2006;26:565--574. doi:10.1177/0272989X06295361.
+\bibitem{Strack2014} Strack B, DeShazo JP, Gennings C, et al. Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records. \textit{BioMed Research International}. 2014;2014:781670. doi:10.1155/2014/781670.
+\bibitem{Kaufman2012} Kaufman S, Rosset S, Perlich C, Stitelman O. Leakage in data mining: formulation, detection, and avoidance. \textit{ACM Transactions on Knowledge Discovery from Data}. 2012;6(4):15. doi:10.1145/2382577.2382579.
+\bibitem{Saeb2017} Saeb S, Lonini L, Jayaraman A, Mohr DC, Kording KP. The need to approximate the use-case in clinical machine learning. \textit{GigaScience}. 2017;6(5):1--9. doi:10.1093/gigascience/gix019.
+\bibitem{Bussola2021} Bussola N, Marcolini A, Maggio V, Jurman G, Furlanello C. AI slipping on tiles: data leakage in digital pathology. In: \textit{Pattern Recognition. ICPR International Workshops}. Springer; 2021:167--182. doi:10.1007/978-3-030-68763-2\_13.
+\bibitem{Luo2016} Luo W, Phung D, Tran T, et al. Guidelines for developing and reporting machine learning predictive models in biomedical research: a multidisciplinary view. \textit{J Med Internet Res}. 2016;18:e323. doi:10.2196/jmir.5870.
+\bibitem{Klement2023} Klement W, El Emam K. Consolidated reporting guidelines for prognostic and diagnostic machine learning modeling studies: development and validation. \textit{J Med Internet Res}. 2023;25:e48763. doi:10.2196/48763.
+\bibitem{Moons2025} Moons KGM, Damen JAA, Kaul T, et al. PROBAST+AI: an updated quality, risk of bias, and applicability assessment tool for prediction models using regression or artificial intelligence methods. \textit{BMJ}. 2025;388:e082505. doi:10.1136/bmj-2024-082505.
+\bibitem{Liu2020} Liu X, Cruz Rivera S, Moher D, Calvert MJ, Denniston AK. Reporting guidelines for clinical trial reports for interventions involving artificial intelligence: the CONSORT-AI extension. \textit{Nat Med}. 2020;26:1364--1374. doi:10.1038/s41591-020-1034-x.
+\bibitem{Vasey2022} Vasey B, Nagendran M, Campbell B, et al. Reporting guideline for the early-stage clinical evaluation of decision support systems driven by artificial intelligence: DECIDE-AI. \textit{Nat Med}. 2022;28:924--933. doi:10.1038/s41591-022-01772-9.
+\bibitem{Zech2018} Zech JR, Badgeley MA, Liu M, Costa AB, Titano JJ, Oermann EK. Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs. \textit{PLOS Med}. 2018;15:e1002683. doi:10.1371/journal.pmed.1002683.
+\bibitem{Geirhos2020} Geirhos R, Jacobsen JH, Michaelis C, et al. Shortcut learning in deep neural networks. \textit{Nat Mach Intell}. 2020;2:665--673. doi:10.1038/s42256-020-00257-z.
+\bibitem{Varma2006} Varma S, Simon R. Bias in error estimation when using cross-validation for model selection. \textit{BMC Bioinformatics}. 2006;7:91. doi:10.1186/1471-2105-7-91.
+\bibitem{Ambroise2002} Ambroise C, McLachlan GJ. Selection bias in gene extraction on the basis of microarray gene-expression data. \textit{Proc Natl Acad Sci U S A}. 2002;99:6562--6566. doi:10.1073/pnas.102102699.
+\bibitem{Krstajic2014} Krstajic D, Buturovic LJ, Leahy DE, Thomas S. Cross-validation pitfalls when selecting and assessing regression and classification models. \textit{J Cheminform}. 2014;6:10. doi:10.1186/1758-2946-6-10.
+\bibitem{Bengio2004} Bengio Y, Grandvalet Y. No unbiased estimator of the variance of k-fold cross-validation. \textit{J Mach Learn Res}. 2004;5:1089--1105. doi:10.1162/0899766042325724.
+\bibitem{Efron1983} Efron B. Estimating the error rate of a prediction rule: improvement on cross-validation. \textit{J Am Stat Assoc}. 1983;78:316--331. doi:10.1080/01621459.1983.10477988.
+\bibitem{Harrell1996} Harrell FE Jr, Lee KL, Mark DB. Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. \textit{Stat Med}. 1996;15:361--387. doi:10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4.
+\bibitem{Steyerberg2010} Steyerberg EW, Vickers AJ, Cook NR, et al. Assessing the performance of prediction models: a framework for traditional and novel measures. \textit{Epidemiology}. 2010;21:128--138. doi:10.1097/EDE.0b013e3181c30fb2.
+
+\end{thebibliography}
+
+\end{document}

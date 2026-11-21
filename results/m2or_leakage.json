@@ -1,0 +1,12 @@
+{
+  "dataset": "M2OR (molecule-receptor bioactivity)",
+  "n": 51495,
+  "positive_rate": 0.06041363239149432,
+  "n_compounds": 768,
+  "feature_ICC": 0.351,
+  "label_ICC": 0.173,
+  "repeated_cluster_fraction": 0.997,
+  "naive_auc": 0.8894,
+  "grouped_auc": 0.8263,
+  "leakage_gap_pp": 6.31
+}
