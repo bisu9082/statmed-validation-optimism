@@ -380,4 +380,24 @@ Dependence structure & Country rows nested within reports and reports clustered 
 \end{tabularx}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{Each recommendation restates an established validation principle; the contribution of this study is the quantified effect of the corresponding leakage source on conclusions drawn from a clustered longitudinal health archive.}
+\label{tab:novelty}
+\small
+\begin{tabularx}{\textwidth}{p{0.26\linewidth} p{0.20\linewidth} X}
+\toprule
+Recommendation & Established in & Quantified effect in this study \\
+\midrule
+Group resampling by the evaluation unit & TRIPOD+AI; Riley IECV & Report grouping still left a 30.9-percentage-point gap between grouped internal (0.937) and temporal-holdout (0.628) AUC for M-SS. \\
+Fit data-derived transformations inside training folds & PROBAST analysis domain & Fitting seasonal baselines per fold rather than on all data was required to avoid inflated temporal performance. \\
+Block future information from real-time features & TRIPOD+AI & Restricting the clustering window to $[t-30,t]$ removed look-ahead information present in a symmetric $\pm30$-day window. \\
+Apply identical strict holdouts across subgroups & Rarely formalised & Strict leave-one-pathogen-out gave $\sim$50\% macro detection, versus a 27.3\% estimate that mixed epidemic- and pathogen-level holdouts. \\
+Restrict post-processing to decision-time information and report its cost & Decision-curve analysis & A forward-only cascade raised sensitivity but lowered specificity (false positives 84$\to$95) and gave negative net benefit at the 0.50 threshold. \\
+Report the full confusion matrix and calibration & TRIPOD+AI; calibration hierarchy & All-report accounting and calibration (slope 0.76 and 0.73; observed-to-expected 0.52 and 0.53) qualified a positives-only, discrimination-only reading. \\
+Quantify uncertainty with cluster-aware resampling and interpret against intervals & Sample-size and IECV guidance & The cluster-bootstrap AUC-difference interval ($-0.078$ to 0.067) crossed zero, so the apparent later-period model difference was not significant. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \end{document}

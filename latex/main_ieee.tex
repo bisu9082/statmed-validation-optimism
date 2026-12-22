@@ -11,17 +11,20 @@
 
 \title{Predicting Validation Optimism Before Training: A Leakage-Aware Diagnostic for Clustered Longitudinal Health Data}
 
-\author{Jin~Yoo,
+\author{HanYeol~Nam,
+        Jin~Yoo,
         Doo-Hee~Lee,
         Jeongyun~Kim,
+        Yoon~Jeong~Jang,
         and~Ku~Kang%
-\thanks{J. Yoo, D.-H. Lee, and K. Kang are with the CBRN Defense Research Institute, Korea Ministry of National Defense, Seoul, Republic of Korea.}%
+\thanks{H. Nam, J. Yoo, D.-H. Lee, Y. J. Jang, and K. Kang are with the CBRN Defense Research Institute, Korea Ministry of National Defense, Seoul, Republic of Korea.}%
 \thanks{J. Kim is with the Department of Chemical and Biological Engineering, Seoul National University, Seoul, Republic of Korea.}%
 \thanks{Corresponding author: Ku Kang (e-mail: bisu9082@gmail.com).}%
-\thanks{Jin Yoo and Doo-Hee Lee contributed equally and are co-first authors.}}
+\thanks{Jin Yoo and Doo-Hee Lee contributed equally and are co-first authors.}%
+\thanks{A preprint of this work is available at Research Square, doi:10.21203/rs.3.rs-10788572/v1.}}
 
 \markboth{IEEE Journal of Biomedical and Health Informatics}%
-{Yoo \MakeLowercase{\textit{et al.}}: Predicting Validation Optimism Before Training}
+{Nam \MakeLowercase{\textit{et al.}}: Predicting Validation Optimism Before Training}
 
 \maketitle
 
@@ -159,27 +162,7 @@ The study has five main limitations. More than half of rows lacked a case count,
 
 These findings also carry a public-health implication: because surveillance increasingly governs how scarce investigation capacity is allocated, optimistic validation translates into misdirected effort and avoidable alert burden, most consequentially where review capacity is scarce, making honest, transportable validation a question of equity as well as rigour. The template relies only on routinely available fields and is released with full data and code, so it is portable to national and sub-national programmes rather than a single proprietary tool.
 
-The broader implication is methodological and, we argue, general rather than archive-specific. Our simulations and three contrasting real datasets show that the naive $>$ grouped $>$ temporal ordering, and its magnitude, are governed by measurable data properties: within-cluster feature correlation and within-cluster outcome concordance jointly determine how much random cross-validation leaks, while concept drift determines how much internal validation overstates temporally separated performance. This refines the established recommendation to use subject- or record-aware cross-validation\cite{Saeb2017,Kaufman2012}: grouping is not universally necessary but is required specifically when clusters recur, the outcome is concordant within them, and the model is flexible enough to exploit this, which turns validation auditing into a pre-modelling diagnostic of whether grouped and temporal validation are needed. We distil the audit into seven leakage-aware validation recommendations, each restating an established principle while our contribution is to quantify the magnitude of its effect and the data conditions under which it matters (Table~\ref{tab:novelty}).
-
-\begin{table*}[!t]
-\centering
-\caption{Each recommendation restates an established validation principle; the contribution of this study is the quantified effect of the corresponding leakage source on conclusions drawn from a clustered longitudinal health archive.}
-\label{tab:novelty}
-\small
-\begin{tabularx}{\linewidth}{p{0.30\linewidth} p{0.24\linewidth} X}
-\toprule
-Recommendation & Established in & Quantified effect in this study \\
-\midrule
-Group resampling by the evaluation unit & TRIPOD+AI; Riley IECV\cite{Collins2024,RileyIECV} & Report grouping still left a 30.9-percentage-point gap between grouped internal (0.937) and temporal-holdout (0.628) AUC for M-SS. \\
-Fit data-derived transformations inside training folds & PROBAST analysis domain\cite{Wolff2019} & Fitting seasonal baselines per fold rather than on all data was required to avoid inflated temporal performance. \\
-Block future information from real-time features & TRIPOD+AI\cite{Collins2024} & Restricting the clustering window to $[t-30,t]$ removed look-ahead information present in a symmetric $\pm30$-day window. \\
-Apply identical strict holdouts across subgroups & Rarely formalised & Strict leave-one-pathogen-out gave $\sim$50\% macro detection, versus a 27.3\% estimate that mixed epidemic- and pathogen-level holdouts. \\
-Restrict post-processing to decision-time information and report its cost & Decision-curve analysis\cite{Vickers2006} & A forward-only cascade raised sensitivity but lowered specificity (false positives 84$\to$95) and gave negative net benefit at the 0.50 threshold. \\
-Report the full confusion matrix and calibration & TRIPOD+AI; calibration hierarchy\cite{Collins2024,VanCalster2016} & All-report accounting and calibration (slope 0.76 and 0.73; observed-to-expected 0.52 and 0.53) qualified a positives-only, discrimination-only reading. \\
-Quantify uncertainty with cluster-aware resampling and interpret against intervals & Sample-size and IECV guidance\cite{RileySample,RileyIECV} & The cluster-bootstrap AUC-difference interval ($-0.078$ to 0.067) crossed zero, so the apparent later-period model difference was not significant. \\
-\bottomrule
-\end{tabularx}
-\end{table*}
+The broader implication is methodological and, we argue, general rather than archive-specific. Our simulations and three contrasting real datasets show that the naive $>$ grouped $>$ temporal ordering, and its magnitude, are governed by measurable data properties: within-cluster feature correlation and within-cluster outcome concordance jointly determine how much random cross-validation leaks, while concept drift determines how much internal validation overstates temporally separated performance. This refines the established recommendation to use subject- or record-aware cross-validation\cite{Saeb2017,Kaufman2012}: grouping is not universally necessary but is required specifically when clusters recur, the outcome is concordant within them, and the model is flexible enough to exploit this, which turns validation auditing into a pre-modelling diagnostic of whether grouped and temporal validation are needed. We distil the audit into seven leakage-aware validation recommendations, each restating an established principle while our contribution is to quantify the magnitude of its effect and the data conditions under which it matters: (i)~group resampling by the evaluation unit; (ii)~fit data-derived transformations inside training folds; (iii)~block future information from real-time features; (iv)~apply identical strict holdouts across subgroups; (v)~restrict post-processing to decision-time information and report its cost; (vi)~report the full confusion matrix and calibration; and (vii)~quantify uncertainty with cluster-aware resampling and interpret against intervals. The established source and the quantified effect of each recommendation in this study are mapped in Supplementary Table~S15.
 
 Reporting should follow current TRIPOD+AI and risk-of-bias guidance where applicable\cite{Collins2024,Wolff2019,Moons2025}. Together these practices provide a more defensible basis for deciding whether a model merits operational evaluation\cite{Wiens2019}.
 
@@ -245,17 +228,14 @@ Discrimination was quantified by AUC\cite{DeLong1988}. Threshold performance inc
 
 \section*{CRediT authorship contribution statement}
 
-\noindent\textbf{Jin Yoo:} Conceptualization, Methodology, Software, Data curation, Investigation, Writing -- original draft. \textbf{Doo-Hee Lee:} Data curation, Formal analysis, Software, Visualization, Writing -- original draft. \textbf{Jeongyun Kim:} Methodology, Validation, Writing -- review \& editing. \textbf{Ku Kang:} Conceptualization, Methodology, Software, Formal analysis, Supervision, Project administration, Writing -- review \& editing. Jin Yoo and Doo-Hee Lee contributed equally.
+\noindent\textbf{HanYeol Nam:} Conceptualization, Methodology, Software, Investigation, Writing -- original draft. \textbf{Jin Yoo:} Data curation, Investigation, Software, Writing -- original draft. \textbf{Doo-Hee Lee:} Data curation, Formal analysis, Visualization, Writing -- original draft. \textbf{Jeongyun Kim:} Methodology, Validation, Writing -- review \& editing. \textbf{Yoon Jeong Jang:} Investigation, Validation, Writing -- review \& editing. \textbf{Ku Kang:} Conceptualization, Methodology, Software, Formal analysis, Supervision, Project administration, Writing -- review \& editing. Jin Yoo and Doo-Hee Lee contributed equally.
 
 \section*{Data and code availability}
 
-The 1996--2019 source dataset is available from the CGHSS/Georgetown DON repository and the 2020--2024 source reports through the WHO DON API; public release preserves WHO source attribution. All data and code used in this study are openly available at \url{https://github.com/bisu9082/statmed-validation-optimism}, including the exact raw snapshots, verified report-level predictions, cluster-bootstrap outputs, machine-readable results, the simulation and hospital-readmission analyses, the figure scripts, and the released leakage diagnostic (\texttt{leakage\_diagnostic.py}). The main analysis scripts are \texttt{code/validate\_and\_reanalyse.py}, \texttt{code/bootstrap\_external.py}, and \texttt{code/make\_verified\_figures.py}. The deposited package records the exact version-pinned software environment (Python, NumPy, pandas, SciPy, scikit-learn, and XGBoost releases) used to regenerate every reported value.
+The 1996--2019 source dataset is available from the CGHSS/Georgetown DON repository and the 2020--2024 source reports through the WHO DON API; public release preserves WHO source attribution. All data and code used in this study are openly available at \url{https://github.com/bisu9082/statmed-validation-optimism}, including the exact raw snapshots, verified report-level predictions, cluster-bootstrap outputs, machine-readable results, the simulation and hospital-readmission analyses, the figure scripts, and the released leakage diagnostic (\texttt{leakage\_diagnostic.py}). The main analysis scripts are \texttt{code/validate\_and\_reanalyse.py}, \texttt{code/bootstrap\_external.py}, and \texttt{code/make\_verified\_figures.py}. The deposited package records the exact version-pinned software environment (Python, NumPy, pandas, SciPy, scikit-learn, and XGBoost releases) used to regenerate every reported value. An earlier version of this work is publicly available as a preprint\cite{Preprint2026}.
 
 \section*{Ethics statement}
 The study used public, aggregate outbreak reports and did not involve identifiable individual-level data, participant contact, or intervention. Institutional review board approval and informed consent were therefore not applicable.
-
-\section*{Author contributions}
-J.Y.: conceptualisation, methodology, software, data curation, investigation, and writing of the original draft. D.L.: data curation, formal analysis, software, visualisation, and writing of the original draft. J.K.: methodology, validation, and writing (review and editing). K.K.: conceptualisation, methodology, project administration, supervision, and writing (review and editing). Jin Yoo and Doo-Hee Lee contributed equally. All authors approved the manuscript.
 
 \section*{Competing interests}
 The authors declare no competing interests.
@@ -308,6 +288,7 @@ Additional supporting information (data-integrity audit; controlled-simulation d
 \bibitem{Efron1983} Efron B. Estimating the error rate of a prediction rule: improvement on cross-validation. \textit{J Am Stat Assoc}. 1983;78:316--331. doi:10.1080/01621459.1983.10477988.
 \bibitem{Harrell1996} Harrell FE Jr, Lee KL, Mark DB. Multivariable prognostic models: issues in developing models, evaluating assumptions and adequacy, and measuring and reducing errors. \textit{Stat Med}. 1996;15:361--387. doi:10.1002/(SICI)1097-0258(19960229)15:4<361::AID-SIM168>3.0.CO;2-4.
 \bibitem{Steyerberg2010} Steyerberg EW, Vickers AJ, Cook NR, et al. Assessing the performance of prediction models: a framework for traditional and novel measures. \textit{Epidemiology}. 2010;21:128--138. doi:10.1097/EDE.0b013e3181c30fb2.
+\bibitem{Preprint2026} Nam H, Yoo J, Lee D-H, Kim J, Jang YJ, Kang K. When does validation design change the answer? A simulation study and two empirical applications in clustered longitudinal health data. \textit{Research Square}. 2026. Preprint. doi:10.21203/rs.3.rs-10788572/v1.
 
 \end{thebibliography}
 
